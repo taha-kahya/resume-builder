@@ -22,7 +22,12 @@ export interface ErrorBody {
 export class DomainErrorFilter implements ExceptionFilter<DomainError> {
   catch(error: DomainError, host: ArgumentsHost): void {
     const statusCode = STATUS_BY_KIND[error.kind];
-    const body: ErrorBody = { statusCode, error: error.code, message: error.message };
+    const body: ErrorBody = {
+      statusCode,
+      error: error.code,
+      message: error.message,
+      ...error.details(),
+    };
     host.switchToHttp().getResponse<Response>().status(statusCode).json(body);
   }
 }

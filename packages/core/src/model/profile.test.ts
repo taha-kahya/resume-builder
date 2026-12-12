@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { personalInfoSchema } from './personal.ts';
-import { profileEntrySchema, profileSchema } from './profile.ts';
+import {
+  newProfileEntrySchema,
+  profileEntryDataPatchSchema,
+  profileEntrySchema,
+  profileSchema,
+} from './profile.ts';
 import { MAX_SHORT_TEXT } from './text.ts';
 
 const emptyPersonal = { fullName: '', headline: '', email: '', phone: '', location: '', links: [] };
@@ -74,5 +79,27 @@ describe('profileSchema', () => {
     });
 
     expect(result.success).toBe(true);
+  });
+});
+
+describe('profileEntryDataPatchSchema', () => {
+  const patch = profileEntryDataPatchSchema('EXPERIENCE');
+
+  it('accepts a subset of the fields', () => {
+    expect(patch.safeParse({ position: 'Lead' }).success).toBe(true);
+  });
+
+  it('rejects unknown fields and invalid values', () => {
+    expect(patch.safeParse({ salary: '100k' }).success).toBe(false);
+    expect(patch.safeParse({ highlights: 'not a list' }).success).toBe(false);
+  });
+});
+
+describe('newProfileEntrySchema', () => {
+  it('checks the data against the kind', () => {
+    const data = { name: 'Languages', skills: ['TypeScript'] };
+
+    expect(newProfileEntrySchema.safeParse({ kind: 'SKILL_GROUP', data }).success).toBe(true);
+    expect(newProfileEntrySchema.safeParse({ kind: 'PROJECT', data }).success).toBe(false);
   });
 });

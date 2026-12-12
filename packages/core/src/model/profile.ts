@@ -5,21 +5,52 @@ import { profileEntryIdSchema } from './ids.ts';
 import { personalInfoSchema } from './personal.ts';
 import { versionSchema } from './version.ts';
 
-const entryMeta = {
-  id: profileEntryIdSchema,
-  version: versionSchema,
-  /** Order among the entries of the same kind, starting at 0. */
-  position: z.number().int().min(0),
-};
+/** The data schema of each kind of profile entry. Everything below is derived from it. */
+export const PROFILE_ENTRY_DATA_SCHEMAS = {
+  EDUCATION: educationSchema,
+  EXPERIENCE: experienceSchema,
+  PROJECT: projectSchema,
+  SKILL_GROUP: skillGroupSchema,
+} as const;
 
-export const profileEntrySchema = z.discriminatedUnion('kind', [
-  z.object({ ...entryMeta, kind: z.literal('EDUCATION'), data: educationSchema }),
-  z.object({ ...entryMeta, kind: z.literal('EXPERIENCE'), data: experienceSchema }),
-  z.object({ ...entryMeta, kind: z.literal('PROJECT'), data: projectSchema }),
-  z.object({ ...entryMeta, kind: z.literal('SKILL_GROUP'), data: skillGroupSchema }),
-]);
+export type ProfileEntryKind = keyof typeof PROFILE_ENTRY_DATA_SCHEMAS;
+export const profileEntryKindSchema = z.enum(
+  Object.keys(PROFILE_ENTRY_DATA_SCHEMAS) as [ProfileEntryKind, ...ProfileEntryKind[]],
+);
+
+/** One object schema per kind, each extended with `fields`. */
+function perKind<Fields extends z.ZodRawShape>(fields: Fields) {
+  const { EDUCATION, EXPERIENCE, PROJECT, SKILL_GROUP } = PROFILE_ENTRY_DATA_SCHEMAS;
+  return [
+    z.object({ ...fields, kind: z.literal('EDUCATION'), data: EDUCATION }),
+    z.object({ ...fields, kind: z.literal('EXPERIENCE'), data: EXPERIENCE }),
+    z.object({ ...fields, kind: z.literal('PROJECT'), data: PROJECT }),
+    z.object({ ...fields, kind: z.literal('SKILL_GROUP'), data: SKILL_GROUP }),
+  ] as const;
+}
+
+export const profileEntrySchema = z.discriminatedUnion(
+  'kind',
+  perKind({
+    id: profileEntryIdSchema,
+    version: versionSchema,
+    /** Order among the entries of the same kind, starting at 0. */
+    position: z.number().int().min(0),
+  }),
+);
 export type ProfileEntry = z.infer<typeof profileEntrySchema>;
-export type ProfileEntryKind = ProfileEntry['kind'];
+
+/** Request body for adding an entry: its kind and data. */
+export const newProfileEntrySchema = z.discriminatedUnion('kind', perKind({}));
+export type NewProfileEntry = z.infer<typeof newProfileEntrySchema>;
+
+/**
+ * Validates a partial update of an entry's data. Unknown fields are rejected
+ * rather than silently dropped, so a typo in a field name is reported.
+ */
+export function profileEntryDataPatchSchema(kind: ProfileEntryKind) {
+  return z.strictObject(PROFILE_ENTRY_DATA_SCHEMAS[kind].partial().shape);
+}
 
 export const profileSchema = z.object({
   personal: personalInfoSchema,
@@ -27,3 +58,11 @@ export const profileSchema = z.object({
   entries: z.array(profileEntrySchema),
 });
 export type Profile = z.infer<typeof profileSchema>;
+
+/** Personal details with their version, as returned by PUT /profile/personal. */
+export type PersonalDetails = Pick<Profile, 'personal' | 'personalVersion'>;
+
+/** Request body of PATCH /profile/entries/:id: the fields to change. */
+export interface ProfileEntryPatch {
+  data: Record<string, unknown>;
+}

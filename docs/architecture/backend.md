@@ -75,10 +75,10 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 | Method | Path | Description |
 |---|---|---|
 | GET | `/profile` | Personal details + all entries |
-| PUT | `/profile/personal` | Replace personal details (bumps `personalVersion`) |
-| POST | `/profile/entries` | Add an entry |
-| PATCH | `/profile/entries/:id` | Edit an entry (bumps `version`) |
-| DELETE | `/profile/entries/:id` | Delete an entry |
+| PUT | `/profile/personal` | Replace personal details (bumps `personalVersion` if anything changed) |
+| POST | `/profile/entries` | Add an entry: `{ kind, data }`, appended after the others of its kind |
+| PATCH | `/profile/entries/:id` | Edit some fields: `{ data: { …changed fields } }`. Unknown fields are rejected; `version` is bumped if anything changed |
+| DELETE | `/profile/entries/:id` | Delete an entry; later entries of its kind move up |
 | PUT | `/profile/entries/order` | Reorder entries of one kind |
 | POST | `/profile/import` | Import a JSON Resume file (appends) |
 | GET | `/profile/export` | Export as JSON Resume |

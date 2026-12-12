@@ -6,7 +6,7 @@ import request from 'supertest';
 
 import { createTestApp } from '../../test/create-test-app.ts';
 import { uniqueEmail } from '../../test/unique.ts';
-import type { ValidationErrorBody } from '../common/zod-validation.pipe.ts';
+import type { ValidationErrorBody } from '../common/validation.error.ts';
 
 describe('auth endpoints (integration)', () => {
   let app: INestApplication<Server>;
