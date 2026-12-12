@@ -4,8 +4,8 @@ How to set up, run and test the project, and how changes flow into `main`. Setup
 
 ## Prerequisites
 
-- Node.js 22 LTS
-- pnpm 9+
+- Node.js 22.13+ (the version is pinned in `.nvmrc`, so `nvm use` picks it up)
+- pnpm 12, run through Corepack (`corepack enable`). The exact version is pinned in `package.json` (`packageManager`).
 - Docker Desktop (for PostgreSQL)
 
 ## Setup *(planned)*
