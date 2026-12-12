@@ -106,12 +106,13 @@ abstract class ValidationHandler {
 - **The order is part of the design.** Structural checks come first, then content checks, then cosmetic warnings. Only `buildValidationChain()` knows the order.
 - **Deterministic.** The current time is passed in through `ValidationContext.now`, never read with `new Date()` inside a handler, so date checks are testable.
 - **Findings point at fields.** `path` is a `FieldPath` (the same type the editor's commands use), so the UI can jump straight to the field with the problem. It is `null` when no single field is at fault, such as a duplicate id.
+- **Only what is printed is checked.** Content handlers skip hidden sections, which can't make the CV wrong. Required fields are a full name and an email, plus the fields that identify each entry (an experience's position and company, an education's institution and degree, a project's name, a skill group's name and skills).
 - **Why a schema check at all.** The editor's TypeScript types can't express lengths, formats or unique ids, so a document can break the schema while it is edited (the API would then refuse to save it). `SchemaHandler` reruns the document schema and turns each Zod issue into a finding, mapping the issue's path to the field it points into.
 - **One chain everywhere.** The editor panel, the export dialog and `GET /documents/:id/validation` all use the same chain from `core`, so they can't disagree.
 
 ## Code location and tests
 
-The chain base, `SchemaHandler` and `validateDocument(content, now)` are implemented; the other handlers, the API endpoint and the findings panel are *planned*.
+The chain base, `SchemaHandler`, `RequiredFieldsHandler` and `validateDocument(content, now)` are implemented; the other handlers, the API endpoint and the findings panel are *planned*.
 
 | What | Where |
 |---|---|

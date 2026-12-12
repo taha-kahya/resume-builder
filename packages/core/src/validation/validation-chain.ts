@@ -1,5 +1,6 @@
 import type { DocumentContent } from '../model/document-content.ts';
 import type { Finding } from './finding.ts';
+import { RequiredFieldsHandler } from './required-fields-handler.ts';
 import { SchemaHandler } from './schema-handler.ts';
 import type { ValidationHandler } from './validation-handler.ts';
 
@@ -8,7 +9,9 @@ import type { ValidationHandler } from './validation-handler.ts';
  * first, then content, then cosmetic warnings; only this function knows it.
  */
 export function buildValidationChain(): ValidationHandler {
-  return new SchemaHandler();
+  const head = new SchemaHandler();
+  head.setNext(new RequiredFieldsHandler());
+  return head;
 }
 
 /** Every problem in a document, in chain order. Used by the editor, export and the API. */
