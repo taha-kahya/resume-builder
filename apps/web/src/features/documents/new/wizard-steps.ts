@@ -1,6 +1,6 @@
 import type { WizardValues } from './wizard-form.ts';
 
-export type WizardStepId = 'basics' | 'entries';
+export type WizardStepId = 'basics' | 'entries' | 'application';
 
 export interface WizardStep {
   id: WizardStepId;
@@ -13,4 +13,5 @@ export interface WizardStep {
 export const WIZARD_STEPS = [
   { id: 'basics', title: 'Name and template', fields: ['title', 'layout'] },
   { id: 'entries', title: 'Choose entries', fields: ['profileEntryIds'] },
+  { id: 'application', title: 'Application (optional)', fields: ['application'] },
 ] as const satisfies readonly WizardStep[];

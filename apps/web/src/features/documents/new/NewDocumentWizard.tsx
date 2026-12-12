@@ -5,6 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 
 import { Button, Card } from '../../../shared/ui/index.ts';
 import { BasicsStep } from './BasicsStep.tsx';
+import { ApplicationStep } from './ApplicationStep.tsx';
 import { EntriesStep } from './EntriesStep.tsx';
 import { StepIndicator } from './StepIndicator.tsx';
 import { wizardSchema, type WizardValues } from './wizard-form.ts';
@@ -23,6 +24,7 @@ export function NewDocumentWizard({ profile, onCreate }: NewDocumentWizardProps)
       title: '',
       layout: 'single-column',
       profileEntryIds: profile.entries.map((entry) => entry.id),
+      application: { company: '', role: '', notes: '' },
     },
   });
   const [current, setCurrent] = useState(0);
@@ -88,6 +90,8 @@ function renderStep(id: WizardStepId, profile: Profile) {
       return <BasicsStep />;
     case 'entries':
       return <EntriesStep entries={profile.entries} />;
+    case 'application':
+      return <ApplicationStep />;
     default:
       return assertNever(id);
   }

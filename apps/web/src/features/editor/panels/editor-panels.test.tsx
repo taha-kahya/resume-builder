@@ -103,4 +103,14 @@ describe('editor panels', () => {
 
     expect(rail().getByRole('button', { name: 'Show Experience' })).toBeInTheDocument();
   });
+
+  it('edits the application, and the top bar follows', async () => {
+    await openEditor();
+    await userEvent.click(rail().getByRole('button', { name: 'Application' }));
+
+    await userEvent.type(panel().getByLabelText('Target company'), 'Spotify');
+    await userEvent.type(panel().getByLabelText('Target role'), 'Backend Intern');
+
+    expect(screen.getByRole('banner')).toHaveTextContent('Spotify · Backend Intern');
+  });
 });

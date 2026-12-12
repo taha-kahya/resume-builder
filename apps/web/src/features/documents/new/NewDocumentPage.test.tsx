@@ -43,7 +43,7 @@ describe('new CV wizard', () => {
     expect(await screen.findByRole('heading', { name: 'Name and template' })).toBeInTheDocument();
   });
 
-  it('creates a CV from a title, a template and the chosen entries, then opens it', async () => {
+  it('creates a CV from a title, a template, the chosen entries and the application, then opens it', async () => {
     const api = withProfile();
     const router = renderRoute('/documents/new');
 
@@ -53,6 +53,10 @@ describe('new CV wizard', () => {
 
     expect(screen.getByRole('checkbox', { name: /Intern/ })).toBeChecked();
     await userEvent.click(screen.getByRole('checkbox', { name: /Languages/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    await userEvent.type(screen.getByLabelText('Target company'), 'Spotify');
+    await userEvent.type(screen.getByLabelText('Target role'), 'Backend Intern');
     await userEvent.click(screen.getByRole('button', { name: 'Create CV' }));
 
     await screen.findByRole('heading', { name: 'Backend CV' });
@@ -61,6 +65,7 @@ describe('new CV wizard', () => {
       title: 'Backend CV',
       layout: 'two-column',
       profileEntryIds: [intern.id],
+      application: { company: 'Spotify', role: 'Backend Intern', notes: '' },
     });
   });
 
@@ -94,6 +99,7 @@ describe('new CV wizard', () => {
     await userEvent.type(await screen.findByLabelText('Title'), 'Blank');
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(screen.getByRole('link', { name: 'add entries to your profile' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     await userEvent.click(screen.getByRole('button', { name: 'Create CV' }));
 
     await screen.findByRole('heading', { name: 'Backend CV' });

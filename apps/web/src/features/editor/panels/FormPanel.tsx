@@ -1,4 +1,5 @@
 import { useEditor } from '../state/editor-context.ts';
+import { ApplicationPanel } from './ApplicationPanel.tsx';
 import { PersonalPanel } from './PersonalPanel.tsx';
 import { SectionPanel } from './SectionPanel.tsx';
 import type { EditorSelection } from './selection.ts';
@@ -13,7 +14,9 @@ export function FormPanel({ selection }: { selection: EditorSelection }) {
 
   return (
     <section aria-label="Edit" className="overflow-y-auto border-r border-rule p-6">
-      {section ? <SectionPanel key={section.id} section={section} /> : <PersonalPanel />}
+      {section && <SectionPanel key={section.id} section={section} />}
+      {selection.kind === 'application' && <ApplicationPanel />}
+      {selection.kind === 'personal' && <PersonalPanel />}
     </section>
   );
 }

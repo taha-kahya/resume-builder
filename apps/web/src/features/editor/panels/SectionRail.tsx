@@ -10,7 +10,7 @@ export interface SectionRailProps {
   onSelect: (selection: EditorSelection) => void;
 }
 
-/** Personal details and the sections in CV order; pick one to edit it. */
+/** The application, personal details and the sections in CV order; pick one to edit it. */
 export function SectionRail({ selection, onSelect }: SectionRailProps) {
   const { document, execute } = useEditor();
   const toggle = (section: Section) => {
@@ -27,6 +27,13 @@ export function SectionRail({ selection, onSelect }: SectionRailProps) {
       aria-label="Sections"
       className="flex flex-col gap-1 overflow-y-auto border-r border-rule bg-paper p-3"
     >
+      <RailItem
+        label="Application"
+        selected={selection.kind === 'application'}
+        onSelect={() => {
+          onSelect({ kind: 'application' });
+        }}
+      />
       <RailItem
         label="Personal details"
         selected={selection.kind === 'personal'}
