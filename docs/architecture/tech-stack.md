@@ -19,6 +19,10 @@ Every technology used, what it does in this project, and why it was chosen over 
 | **TanStack Query** **(added)** | Server state: fetching, caching, autosave mutations | Handles loading, error, retry and cache invalidation, which would otherwise be hand-written in many places. |
 | **React Router** **(added)** | Routing | Standard; supports per-route error boundaries. |
 | **dnd-kit** **(added)** | Drag-and-drop section reordering | Accessible (keyboard support), lightweight, actively maintained. |
+| **Radix UI** **(added)** | Unstyled, accessible primitives (dialog, menu, tabs, tooltip) | Accessibility handled correctly; styled with our own tokens. See [ui-design.md](../product/ui-design.md#components). |
+| **cmdk** **(added)** | Command palette (`⌘K`) | Small, accessible, purpose-built. |
+| **Lucide** **(added)** | Icons | Consistent thin-stroke set that matches the "Paper & Ink" style. |
+| **Fontsource** **(added)** | Self-hosted Instrument Serif, Geist, Geist Mono | No third-party font requests; versioned with the app. |
 | **React Hook Form** **(added)** | Profile and auth forms | Works directly with Zod schemas, so forms reuse `core` validation. |
 
 ## PDF

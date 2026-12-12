@@ -17,6 +17,7 @@ Index of the project documentation. Each document opens with a short summary of 
 |---|---|
 | [overview.md](product/overview.md) | Problem, vision, users, scope, glossary |
 | [features.md](product/features.md) | Feature specs, user stories, acceptance criteria |
+| [ui-design.md](product/ui-design.md) | Visual direction, design tokens, screen layouts, signature interactions |
 
 ### Architecture
 | Document | Covers |
