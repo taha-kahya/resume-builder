@@ -8,5 +8,6 @@ import { ProfileService } from './profile.service.ts';
 @Module({
   controllers: [ProfileController],
   providers: [ProfileService, { provide: ProfileRepository, useClass: PrismaProfileRepository }],
+  exports: [ProfileService],
 })
 export class ProfileModule {}

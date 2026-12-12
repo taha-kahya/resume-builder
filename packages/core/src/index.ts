@@ -1,3 +1,4 @@
+export * from './document/create-document-content.ts';
 export * from './document/errors.ts';
 export * from './document/operations/index.ts';
 export * from './document/resume-document.ts';
@@ -9,6 +10,7 @@ export * from './editor/update-field-command.ts';
 export * from './model/auth.ts';
 export * from './model/dates.ts';
 export * from './model/document-content.ts';
+export * from './model/document.ts';
 export * from './model/entries.ts';
 export * from './model/ids.ts';
 export * from './model/personal.ts';

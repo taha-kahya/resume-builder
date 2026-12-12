@@ -39,7 +39,7 @@ Repository  → the only layer that touches Prisma; every query is scoped by use
 ```
 
 - **Controllers stay thin.** No business logic, just parse, call the service and return.
-- **Services don't know about HTTP.** They throw domain errors (`DocumentNotFoundError`, `StaleWriteError`…), and one global exception filter maps them to HTTP status codes.
+- **Services don't know about HTTP.** They throw domain errors (`NotFoundError`, `StaleWriteError`…), and one global exception filter maps them to HTTP status codes.
 - **Repositories hide Prisma**, so services can be unit-tested with in-memory fakes and the ORM stays in one place.
 - **Domain logic comes from `core`.** For example, `DocumentsService.duplicate` loads a record and calls `ResumeDocument.clone()`. The API never reimplements domain rules.
 
@@ -58,7 +58,9 @@ A `ZodValidationPipe` validates request bodies with the schemas from `core`. Inv
 
 ## Authorization
 
-Every repository method that reads or writes user data takes the `userId` and includes it in the `where` clause, for example `findFirst({ where: { id, userId } })`. A document belonging to someone else therefore looks exactly like a missing one (*404*). There's no separate permission check that could be forgotten.
+Every repository method that reads or writes user data takes the `userId` and includes it in the `where` clause, for example `findFirst({ where: { id, userId } })`.
+
+Saving a document puts the expected version in the same `where` clause (`update({ where: { id, userId, version } })`), so checking for a concurrent save and writing happen in one atomic statement. A document belonging to someone else therefore looks exactly like a missing one (*404*). There's no separate permission check that could be forgotten.
 
 ## Endpoints
 
@@ -86,10 +88,10 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 ### Documents
 | Method | Path | Description |
 |---|---|---|
-| GET | `/documents` | List (summary: id, title, application context, updatedAt, finding counts) |
-| POST | `/documents` | Create from a template + selected profile entries + optional application context |
+| GET | `/documents` | List, most recently changed first (summary: id, title, company and role, layout, updatedAt; finding counts *planned*) |
+| POST | `/documents` | Create: `{ title, layout?, profileEntryIds?, application? }`. Copies the personal details and the selected entries from the profile (`createDocumentContent` in `core`); an id not in the user's profile is a *400* |
 | GET | `/documents/:id` | Full document |
-| PUT | `/documents/:id` | Save title + content; body includes the `version` the client last saw (*409* if stale) |
+| PUT | `/documents/:id` | Save `{ title, content, version }`, where `version` is the one the client last saw. Increments the version; *409 StaleWrite* if another save came first |
 | DELETE | `/documents/:id` | Delete (with its revisions) |
 | POST | `/documents/:id/duplicate` | Clone ([Prototype](../design-patterns/prototype.md)) |
 | GET | `/documents/:id/validation` | Run the validation chain ([Chain of Responsibility](../design-patterns/chain-of-responsibility.md)) |

@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
 import { documentContentSchema, type DocumentContent } from '../model/document-content.ts';
+import { documentTitleSchema } from '../model/document.ts';
 import { documentIdSchema, type DocumentId } from '../model/ids.ts';
-import { shortTextSchema } from '../model/text.ts';
-
-export const documentTitleSchema = shortTextSchema.trim().min(1, 'must not be empty');
 
 const documentRecordSchema = z.object({
   id: documentIdSchema,

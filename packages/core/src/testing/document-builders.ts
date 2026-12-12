@@ -1,3 +1,4 @@
+import { DEFAULT_SECTION_TITLES, DEFAULT_THEME } from '../document/create-document-content.ts';
 import type {
   DocumentContent,
   DocumentPersonal,
@@ -23,13 +24,6 @@ const ENTRY_DATA = {
   skills: aSkillGroup,
 } satisfies { [K in EntrySectionKind]: () => EntryOfKind<K>['data'] };
 
-const SECTION_TITLES: Record<EntrySectionKind, string> = {
-  education: 'Education',
-  experience: 'Experience',
-  projects: 'Projects',
-  skills: 'Skills',
-};
-
 /** A document entry of the given kind, not linked to the profile. */
 export function aDocumentEntry<K extends EntrySectionKind>(
   kind: K,
@@ -54,7 +48,7 @@ export function anEntrySection<K extends EntrySectionKind>(
   const section = {
     id: sectionIdSchema.parse(uniqueId('section')),
     kind,
-    title: SECTION_TITLES[kind],
+    title: DEFAULT_SECTION_TITLES[kind],
     visible: true,
     entries: [aDocumentEntry(kind)],
     ...overrides,
@@ -80,13 +74,7 @@ export function aDocumentPersonal(overrides: Partial<DocumentPersonal> = {}): Do
 }
 
 export function aTheme(overrides: Partial<Theme> = {}): Theme {
-  return {
-    fontFamily: 'inter',
-    accentColor: '#2b4c7e',
-    baseFontSize: 10.5,
-    spacing: 'normal',
-    ...overrides,
-  };
+  return { ...DEFAULT_THEME, ...overrides };
 }
 
 /** A valid document with a summary and an experience section. */
