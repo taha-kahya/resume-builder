@@ -10,5 +10,5 @@
     "customConditions": ["source"],
     "noEmit": true
   },
-  "include": ["src", "jest.config.ts"]
+  "include": ["src", "test", "jest.config.ts"]
 }

@@ -10,6 +10,7 @@
     "dev": "nest start --watch --exec 'node --env-file-if-exists=.env'",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "test": "NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest",
+    "test:unit": "NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest --selectProjects unit",
     "test:watch": "NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest --watch",
     "typecheck": "tsc --noEmit",
     "prisma": "prisma"

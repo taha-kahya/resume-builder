@@ -16,6 +16,7 @@ corepack enable                             # provides the pinned pnpm
 pnpm install                                # also generates the Prisma client
 cp apps/api/.env.example apps/api/.env      # defaults match compose.yaml
 docker compose up -d                        # PostgreSQL on localhost:5433
+pnpm --filter @resume-builder/api prisma migrate deploy   # create the schema
 pnpm dev                                    # web on :5173, api on :3000
 ```
 
@@ -23,7 +24,7 @@ Check the API with `curl localhost:3000/api/health`, which returns `{"status":"o
 
 The database listens on host port **5433**, so it doesn't clash with a locally installed PostgreSQL on 5432. To use another port, set `POSTGRES_PORT` when running `docker compose` and update `DATABASE_URL` to match.
 
-Once the schema has models, create or update it with `pnpm --filter @resume-builder/api prisma migrate dev`.
+After pulling new migrations, run `prisma migrate deploy` again. After changing `schema.prisma`, create a migration with `pnpm --filter @resume-builder/api prisma migrate dev --name <change>`, then run `prisma generate` (Prisma 7 no longer does that automatically).
 
 ## Environment variables
 
@@ -46,7 +47,7 @@ Run from the repository root:
 |---|---|
 | `pnpm dev` | Run web and api in watch mode |
 | `pnpm build` | Build all packages (core first, since the API build uses its output) |
-| `pnpm test` | Run all tests (Vitest for core and web, Jest for api) |
+| `pnpm test` | Run all tests (Vitest for core and web, Jest for api). The API's integration tests need the database running (`docker compose up -d`). |
 | `pnpm lint` / `pnpm lint:fix` | ESLint across the workspace, including the package boundary rules |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm format` / `pnpm format:check` | Prettier (Markdown is excluded) |
@@ -54,6 +55,17 @@ Run from the repository root:
 To run a script in one package, filter by name, e.g. `pnpm --filter @resume-builder/core test`. Inside a package folder, plain `pnpm test` works too.
 
 Web and API tests import `core` straight from its TypeScript sources (the `source` export condition), so they need no build first.
+
+### API tests
+
+The API's Jest config has two projects:
+
+| Project | Files | Needs |
+|---|---|---|
+| `unit` | `*.spec.ts` | nothing; run alone with `pnpm --filter @resume-builder/api test:unit` |
+| `integration` | `*.int-spec.ts` | PostgreSQL |
+
+Integration tests use a separate database, `resume_builder_test`, in the same container (override with `TEST_DATABASE_URL`). Before they run, `prisma migrate deploy` creates it if needed and applies pending migrations; it never deletes data. Each test creates its own uniquely named data, so tests don't need an empty database and can run in parallel.
 
 ## Git workflow
 
@@ -74,7 +86,7 @@ This is a single-developer project, so there are no feature branches or pull req
 
 ## Continuous integration
 
-GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs on every push to `main`: install → `lint` → `format:check` → `typecheck` → `test` → `build`. A PostgreSQL service container will be added along with the first API integration tests.
+GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs on every push to `main`: install → `lint` → `format:check` → `typecheck` → `test` → `build`, with a PostgreSQL service container for the API's integration tests.
 
 ## Deployment (optional)
 

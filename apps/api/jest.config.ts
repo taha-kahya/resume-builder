@@ -1,6 +1,6 @@
 import { createDefaultEsmPreset, type JestConfigWithTsJest } from 'ts-jest';
 
-const config: JestConfigWithTsJest = {
+const shared = {
   ...createDefaultEsmPreset({ tsconfig: 'tsconfig.json' }),
   testEnvironment: 'node',
   testEnvironmentOptions: {
@@ -9,11 +9,24 @@ const config: JestConfigWithTsJest = {
     customExportConditions: ['source', 'node', 'node-addons'],
   },
   roots: ['<rootDir>/src'],
-  testRegex: String.raw`\.spec\.ts$`,
   moduleNameMapper: {
     // Compiled ESM imports end in .js; map them back to the .ts sources.
     [String.raw`^(\.{1,2}/.*)\.js$`]: '$1',
   },
+} satisfies JestConfigWithTsJest;
+
+const config: JestConfigWithTsJest = {
+  projects: [
+    // Fast tests with no database: services with fake repositories, pipes, filters.
+    { ...shared, displayName: 'unit', testRegex: String.raw`(?<!\.int)\.spec\.ts$` },
+    // Tests against a real PostgreSQL test database (see test/global-setup.ts).
+    {
+      ...shared,
+      displayName: 'integration',
+      testRegex: String.raw`\.int-spec\.ts$`,
+      globalSetup: '<rootDir>/test/global-setup.ts',
+    },
+  ],
 };
 
 export default config;
