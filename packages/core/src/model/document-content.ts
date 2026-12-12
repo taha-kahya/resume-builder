@@ -68,9 +68,13 @@ export const sectionSchema = z.discriminatedUnion('kind', [
 export type Section = z.infer<typeof sectionSchema>;
 export type SectionKind = Section['kind'];
 
+export type SectionOfKind<K extends SectionKind> = Extract<Section, { kind: K }>;
+
 /** A section that holds entries, i.e. every kind except the summary. */
 export type EntrySection = Exclude<Section, { kind: 'summary' }>;
+export type EntrySectionKind = EntrySection['kind'];
 export type DocumentEntry = EntrySection['entries'][number];
+export type EntryOfKind<K extends EntrySectionKind> = SectionOfKind<K>['entries'][number];
 
 export const LAYOUT_IDS = ['single-column', 'two-column'] as const;
 export const layoutIdSchema = z.enum(LAYOUT_IDS);
