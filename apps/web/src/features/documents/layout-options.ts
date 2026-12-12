@@ -1,19 +1,12 @@
-import type { LayoutId } from '@resume-builder/core';
+import { createLayoutRegistry, type LayoutId } from '@resume-builder/core';
 
 export interface LayoutOption {
+  id: LayoutId;
   name: string;
   description: string;
 }
 
-/** How each layout is offered to the user. */
-export const LAYOUT_OPTIONS: Readonly<Record<LayoutId, LayoutOption>> = {
-  'single-column': {
-    name: 'Classic',
-    description:
-      'One column, top to bottom. Reads well everywhere, including applicant tracking systems.',
-  },
-  'two-column': {
-    name: 'Sidebar',
-    description: 'Contact details and skills in a sidebar, experience in the main column.',
-  },
-};
+/** The layouts to offer, in the registry's order, named by the layouts themselves. */
+export const LAYOUT_OPTIONS: readonly LayoutOption[] = createLayoutRegistry()
+  .list()
+  .map(({ id, displayName, description }) => ({ id, name: displayName, description }));

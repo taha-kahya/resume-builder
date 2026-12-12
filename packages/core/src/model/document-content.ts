@@ -91,12 +91,21 @@ export type LayoutId = z.infer<typeof layoutIdSchema>;
 /** Fonts registered with the PDF renderer. */
 export const FONT_IDS = ['inter', 'source-serif'] as const;
 
+export const SPACING_IDS = ['compact', 'normal', 'relaxed'] as const;
+
+/** The base font size's range and step, in points. */
+export const BASE_FONT_SIZE = { min: 9, max: 12, step: 0.5 } as const;
+
 export const themeSchema = z.object({
   fontFamily: z.enum(FONT_IDS),
   accentColor: z.string().regex(/^#[0-9a-f]{6}$/i, 'must be a hex color like #2b4c7e'),
   /** In points. */
-  baseFontSize: z.number().min(9).max(12).multipleOf(0.5),
-  spacing: z.enum(['compact', 'normal', 'relaxed']),
+  baseFontSize: z
+    .number()
+    .min(BASE_FONT_SIZE.min)
+    .max(BASE_FONT_SIZE.max)
+    .multipleOf(BASE_FONT_SIZE.step),
+  spacing: z.enum(SPACING_IDS),
 });
 export type Theme = z.infer<typeof themeSchema>;
 

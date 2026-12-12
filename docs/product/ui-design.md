@@ -101,7 +101,7 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
    rail          form panel            desk with the sheet
 ```
 
-- **Left rail:** a section list you can drag to reorder, plus tabs for *Design* (layout and theme) and *History*.
+- **Left rail:** *Application*, *Personal details* and *Design* (template, font, size, spacing, accent color), then the section list you can drag to reorder; *History* follows in Phase 5. Design changes are commands, so they can be undone like edits.
 - **Form panel:** fields for the selected section. Calm, labelled inputs; nothing nested more than one level deep.
 - **Desk:** the live preview, as a centered sheet on the desk background, with a zoom control and page count.
 - **Top bar:** title, application tag, undo/redo, save status ("Saving…" / "Saved"), validation count and *Export*.

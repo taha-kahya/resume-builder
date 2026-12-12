@@ -114,6 +114,7 @@ This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what 
 |---|---|
 | Interface, layouts, registry, pipeline | `packages/core/src/layout/` |
 | `RenderTree` types | `packages/core/src/rendering/render-tree.ts` |
+| Template pickers (new-CV wizard, Design panel) | `apps/web/src/features/documents/layout-options.ts`: built from `createLayoutRegistry().list()`, so each layout's name and description live only in its class |
 
 Tests:
 - each layout: a sample document produces the expected tree;

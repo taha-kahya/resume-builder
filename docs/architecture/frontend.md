@@ -28,7 +28,7 @@ apps/web/src/
 │   ├── documents/            dashboard, new-CV wizard, document API hooks
 │   ├── editor/
 │   │   ├── state/            editorReducer, EditorProvider, useEditor
-│   │   ├── panels/           SectionList, EntryForm, ThemePanel, ApplicationPanel
+│   │   ├── panels/           SectionRail, EntryEditor, ApplicationPanel, design/ (template and theme)
 │   │   ├── preview/          PreviewPane, usePreviewPdf, usePdfPages, zoom
 │   │   ├── export/           ExportButton, useExportPdf
 │   │   ├── history/          revision list + restore

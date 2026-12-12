@@ -2,6 +2,7 @@ export { Button, type ButtonProps } from './Button.tsx';
 export { type ButtonVariant } from './button-classes.ts';
 export { ButtonLink, type ButtonLinkProps } from './ButtonLink.tsx';
 export { Card } from './Card.tsx';
+export { ChoiceGroup, type Choice, type ChoiceGroupProps } from './ChoiceGroup.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
 export { Field, type FieldControlProps, type FieldProps } from './Field.tsx';
 export { IconButton, type IconButtonProps } from './IconButton.tsx';
