@@ -90,6 +90,8 @@ type EditorAction =
 - `EditorProvider` holds the state for one document (remounted, keyed by id, to open another). `useEditor()` exposes `execute`, `undo`, `redo`, `canUndo`, `canRedo`, their labels and the current document.
 - The loaded document is never refetched while open (`staleTime: Infinity`): the editor owns the content until it is saved.
 - The editor page is full-screen with its own top bar, so its route is outside the app shell.
+- **Editor fields** bind to the document through `useCommandField(path)`. A valid change runs as an `UpdateFieldCommand`; an invalid one (a half-typed email) stays a local draft with its error next to the input, and is dropped if undo or redo changes the field. The document therefore never holds an invalid value, which the preview relies on.
+- Entry fields reuse the profile's entry specs and `FieldWidget`, so a field looks and behaves the same in the profile and in a CV. Removing an entry needs no confirmation, because it can be undone.
 
 ### Autosave
 

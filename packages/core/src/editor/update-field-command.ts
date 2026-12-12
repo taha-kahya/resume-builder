@@ -36,12 +36,16 @@ export class UpdateFieldCommand implements Command {
     this.label = `Edit ${humanize(change.path.field)}`;
   }
 
-  /** Captures the field's current value, so the command can undo itself. */
+  /**
+   * Captures the field's current value, so the command can undo itself.
+   * Throws InvalidEditError if the value is invalid, before anything runs.
+   */
   static create(
     content: DocumentContent,
     { path, value, at = Date.now() }: FieldUpdate,
   ): UpdateFieldCommand {
     const before = getField(content, path);
+    setField(content, path, value);
     const overridePath =
       isOverridable(path) && isSourced(content, path) && !isOverridden(content, path) ? path : null;
     return new UpdateFieldCommand({ path, before, after: value, at, overridePath });

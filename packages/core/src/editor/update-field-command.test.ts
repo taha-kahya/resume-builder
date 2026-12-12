@@ -65,6 +65,14 @@ describe('UpdateFieldCommand', () => {
     );
   });
 
+  it('rejects an invalid value when created, so it never reaches the history', () => {
+    const path: FieldPath = { scope: 'personal', field: 'email' };
+
+    expect(() => UpdateFieldCommand.create(content, { path, value: 'not-an-email' })).toThrow(
+      InvalidEditError,
+    );
+  });
+
   describe('override tracking', () => {
     it('marks a field of a profile-sourced entry as overridden, and undo unmarks it', () => {
       const command = UpdateFieldCommand.create(content, {

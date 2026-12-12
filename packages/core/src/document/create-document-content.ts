@@ -3,12 +3,12 @@ import {
   documentContentSchema,
   type ApplicationContext,
   type DocumentContent,
-  type EntrySectionKind,
   type LayoutId,
   type SectionKind,
   type Theme,
 } from '../model/document-content.ts';
-import type { Profile, ProfileEntry, ProfileEntryKind } from '../model/profile.ts';
+import { SECTION_KIND_OF_ENTRY } from '../model/entry-kinds.ts';
+import type { Profile, ProfileEntry } from '../model/profile.ts';
 import { DocumentError } from './errors.ts';
 
 export const DEFAULT_SECTION_TITLES: Readonly<Record<SectionKind, string>> = {
@@ -24,14 +24,6 @@ export const DEFAULT_THEME: Readonly<Theme> = {
   accentColor: '#2b4c7e',
   baseFontSize: 10.5,
   spacing: 'normal',
-};
-
-/** Which document section each kind of profile entry goes into, in display order. */
-const SECTION_OF_KIND: Readonly<Record<ProfileEntryKind, EntrySectionKind>> = {
-  EXPERIENCE: 'experience',
-  EDUCATION: 'education',
-  PROJECT: 'projects',
-  SKILL_GROUP: 'skills',
 };
 
 export interface DocumentContentOptions {
@@ -60,7 +52,7 @@ export function createDocumentContent(
   newId: () => string = () => crypto.randomUUID(),
 ): DocumentContent {
   const selected = selectEntries(profile.entries, profileEntryIds);
-  const entrySections = Object.entries(SECTION_OF_KIND).map(([kind, sectionKind]) => ({
+  const entrySections = Object.entries(SECTION_KIND_OF_ENTRY).map(([kind, sectionKind]) => ({
     id: newId(),
     kind: sectionKind,
     title: DEFAULT_SECTION_TITLES[sectionKind],

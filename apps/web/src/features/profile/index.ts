@@ -1,3 +1,4 @@
 export { ProfilePage } from './ProfilePage.tsx';
-export { ENTRY_KIND_ORDER, ENTRY_KINDS, specOf } from './entries/entry-kinds.ts';
+export { ENTRY_KIND_ORDER, ENTRY_KINDS, specOf, type FieldSpec } from './entries/entry-kinds.ts';
 export { useProfile } from './use-profile.ts';
+export { FieldWidget, type FieldWidgetProps } from './entries/FieldWidget.tsx';

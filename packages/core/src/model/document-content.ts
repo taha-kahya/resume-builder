@@ -55,15 +55,23 @@ const sectionBase = {
   visible: z.boolean(),
 };
 
-const entriesOf = <Shape extends z.ZodRawShape>(data: z.ZodObject<Shape>) =>
-  z.array(documentEntrySchema(data)).max(MAX_ENTRIES_PER_SECTION);
+/** The schema of one entry, per kind of section that holds entries. */
+export const DOCUMENT_ENTRY_SCHEMAS = {
+  education: documentEntrySchema(educationSchema),
+  experience: documentEntrySchema(experienceSchema),
+  projects: documentEntrySchema(projectSchema),
+  skills: documentEntrySchema(skillGroupSchema),
+};
+
+const entriesOf = <Kind extends keyof typeof DOCUMENT_ENTRY_SCHEMAS>(kind: Kind) =>
+  z.array(DOCUMENT_ENTRY_SCHEMAS[kind]).max(MAX_ENTRIES_PER_SECTION);
 
 export const sectionSchema = z.discriminatedUnion('kind', [
   z.object({ ...sectionBase, kind: z.literal('summary'), text: longTextSchema }),
-  z.object({ ...sectionBase, kind: z.literal('education'), entries: entriesOf(educationSchema) }),
-  z.object({ ...sectionBase, kind: z.literal('experience'), entries: entriesOf(experienceSchema) }),
-  z.object({ ...sectionBase, kind: z.literal('projects'), entries: entriesOf(projectSchema) }),
-  z.object({ ...sectionBase, kind: z.literal('skills'), entries: entriesOf(skillGroupSchema) }),
+  z.object({ ...sectionBase, kind: z.literal('education'), entries: entriesOf('education') }),
+  z.object({ ...sectionBase, kind: z.literal('experience'), entries: entriesOf('experience') }),
+  z.object({ ...sectionBase, kind: z.literal('projects'), entries: entriesOf('projects') }),
+  z.object({ ...sectionBase, kind: z.literal('skills'), entries: entriesOf('skills') }),
 ]);
 export type Section = z.infer<typeof sectionSchema>;
 export type SectionKind = Section['kind'];

@@ -22,7 +22,18 @@ export class EntryNotFoundError extends DocumentError {
 
 /** The edit would make the document invalid, e.g. a value of the wrong type or an unknown field. */
 export class InvalidEditError extends DocumentError {
+  /** What is wrong, in words for the user, e.g. "must be a valid email address". */
+  readonly problems: readonly string[];
+
+  constructor(message: string, problems: readonly string[] = [message]) {
+    super(message);
+    this.problems = problems;
+  }
+
   static fromZod(error: z.ZodError): InvalidEditError {
-    return new InvalidEditError(z.prettifyError(error));
+    return new InvalidEditError(
+      z.prettifyError(error),
+      error.issues.map((issue) => issue.message),
+    );
   }
 }

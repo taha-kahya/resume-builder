@@ -43,9 +43,14 @@ describe('setField and getField', () => {
     expect(() => setField(content, fullName, null)).toThrow(InvalidEditError);
   });
 
-  it('rejects an invalid value', () => {
-    expect(() => setField(content, { scope: 'personal', field: 'email' }, 'nope')).toThrow(
-      InvalidEditError,
+  it.each<[string, FieldPath, string]>([
+    ['email', { scope: 'personal', field: 'email' }, 'must be a valid email address'],
+    ['URL', { scope: 'personal', field: 'links' }, 'must be a full web address'],
+  ])('rejects an invalid %s, saying what is wrong', (_, path, problem) => {
+    const value = path.field === 'links' ? [{ label: 'Site', url: 'example.com' }] : 'nope';
+
+    expect(() => setField(content, path, value)).toThrow(
+      expect.objectContaining({ problems: [expect.stringContaining(problem)] }),
     );
   });
 

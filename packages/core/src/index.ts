@@ -1,3 +1,4 @@
+export * from './document/create-blank-entry.ts';
 export * from './document/create-document-content.ts';
 export * from './document/errors.ts';
 export * from './document/operations/index.ts';
@@ -13,6 +14,7 @@ export * from './model/dates.ts';
 export * from './model/document-content.ts';
 export * from './model/document.ts';
 export * from './model/entries.ts';
+export * from './model/entry-kinds.ts';
 export * from './model/ids.ts';
 export * from './model/personal.ts';
 export * from './model/profile.ts';

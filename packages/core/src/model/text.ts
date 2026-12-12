@@ -23,7 +23,14 @@ export const textListSchema = z.array(z.string().max(MAX_LONG_TEXT)).max(MAX_LIS
 export const tagListSchema = z.array(shortTextSchema).max(MAX_LIST_ITEMS);
 
 /** Either empty or a valid email address. */
-export const optionalEmailSchema = z.union([z.literal(''), z.email()]);
+const EMAIL_PROBLEM = 'must be a valid email address';
+export const optionalEmailSchema = z.union([z.literal(''), z.email(EMAIL_PROBLEM)], {
+  error: EMAIL_PROBLEM,
+});
 
 /** Either empty or a valid http(s) URL. */
-export const optionalUrlSchema = z.union([z.literal(''), z.url({ protocol: /^https?$/ })]);
+const URL_PROBLEM = 'must be a full web address, like https://example.com';
+export const optionalUrlSchema = z.union(
+  [z.literal(''), z.url({ protocol: /^https?$/, error: URL_PROBLEM })],
+  { error: URL_PROBLEM },
+);
