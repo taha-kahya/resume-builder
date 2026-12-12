@@ -19,3 +19,8 @@ export const personalInfoSchema = z.object({
   links: z.array(linkSchema).max(MAX_LINKS),
 });
 export type PersonalInfo = z.infer<typeof personalInfoSchema>;
+
+/** Personal details of a new profile: every field empty. */
+export function emptyPersonalInfo(): PersonalInfo {
+  return { fullName: '', headline: '', email: '', phone: '', location: '', links: [] };
+}
