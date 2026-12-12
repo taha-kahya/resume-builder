@@ -1,1 +1,54 @@
 @import 'tailwindcss';
+@import '@fontsource/instrument-serif/index.css';
+@import '@fontsource-variable/geist/index.css';
+@import '@fontsource-variable/geist-mono/index.css';
+
+/*
+ * Design tokens ("Paper & Ink", docs/product/ui-design.md).
+ * The default Tailwind palette is removed, so components can only use these names.
+ */
+@theme {
+  --color-*: initial;
+  --color-desk: #f6f3ee;
+  --color-paper: #fffdf9;
+  --color-ink: #1c1b1a;
+  --color-ink-muted: #6b6660;
+  --color-rule: #e4ded5;
+  --color-accent: #2b4c7e;
+  --color-accent-soft: #e3e9f2;
+  --color-mark: #c8623e;
+  --color-success: #4f7a5a;
+  --color-danger: #a8402f;
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --shadow-sheet:
+    0 1px 2px rgb(28 27 26 / 0.06), 0 4px 12px rgb(28 27 26 / 0.06),
+    0 16px 40px rgb(28 27 26 / 0.08);
+  --shadow-float: 0 4px 16px rgb(28 27 26 / 0.12), 0 1px 3px rgb(28 27 26 / 0.08);
+}
+
+@layer base {
+  body {
+    @apply bg-desk font-sans text-sm text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

@@ -15,7 +15,7 @@ The app feels like a calm, well-made print studio. **The CV is a real sheet of p
 
 ## Design tokens
 
-Defined once as CSS variables and exposed through the Tailwind theme, so components use names (`bg-desk`, `text-ink`), never raw hex values.
+Defined once in the Tailwind theme (`apps/web/src/styles.css`), which turns them into CSS variables and utility classes. Components use names (`bg-desk`, `text-ink`, `rounded-card`, `shadow-sheet`), never raw hex values. Tailwind's default color palette is removed, so a raw color like `bg-gray-100` does not exist.
 
 ### Color
 
@@ -51,7 +51,7 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 ### Shape, space and depth
 
 - **Spacing:** a 4 px base scale (Tailwind default).
-- **Radius:** 6 px for inputs and buttons, 10 px for cards and dialogs. The CV sheet has square corners, because it's paper.
+- **Radius:** 6 px (`rounded-control`) for inputs and buttons, 10 px (`rounded-card`) for cards and dialogs. The CV sheet has square corners, because it's paper.
 - **Borders:** 1 px `rule`. Most separation comes from borders and space, not shadows.
 - **Shadows:** only two. `shadow-sheet` gives the CV page a soft, layered paper shadow; `shadow-float` is for popovers, dialogs and the command palette.
 - **Icons:** Lucide, 1.5 px stroke, 16–20 px.
@@ -127,18 +127,18 @@ These five interactions give the app its own character. Each is tied to a featur
 
 ## Components
 
-Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), styled with Tailwind using the tokens above. Command palette: **cmdk**. These live in `apps/web/src/shared/ui` *(planned)*.
+Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), styled with Tailwind using the tokens above. Command palette: **cmdk**. These live in `apps/web/src/shared/ui`. Components marked *(planned)* are added with the first feature that needs them.
 
 | Component | Notes |
 |---|---|
 | Button | Primary (`accent` fill), secondary (border), ghost, danger. One primary button per view. |
-| TextField, TextArea, DateField | Label above, help or error text below. The `YYYY-MM` date field has a "present" toggle. |
+| TextField, TextArea, DateField | Label above, help or error text below (shared `Field` wrapper). DateField *(planned)*: the `YYYY-MM` date field has a "present" toggle. |
 | Card, Sheet | `paper` background; Sheet is the CV page with `shadow-sheet` |
-| Tag | Application swatch + text |
-| Dialog, Popover, Tooltip, Tabs, Menu | Radix |
-| Toast | Bottom-center, short, for "Saved version", "Copied", errors |
-| CommandPalette | cmdk, opened with `⌘K` / `Ctrl+K` |
-| EmptyState | Serif headline, one sentence, one action |
+| Tag *(planned)* | Application swatch + text |
+| Dialog, Popover, Tooltip, Tabs, Menu *(planned)* | Radix |
+| Toast *(planned)* | Bottom-center, short, for "Saved version", "Copied", errors |
+| CommandPalette *(planned)* | cmdk, opened with `⌘K` / `Ctrl+K` |
+| EmptyState *(planned)* | Serif headline, one sentence, one action |
 
 ## Accessibility
 
