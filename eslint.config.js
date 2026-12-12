@@ -1,0 +1,139 @@
+// @ts-check
+import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
+import prettier from 'eslint-config-prettier';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { importX } from 'eslint-plugin-import-x';
+import globals from 'globals';
+import { configs as tsConfigs } from 'typescript-eslint';
+
+/**
+ * Package boundaries (docs/architecture/overview.md#dependency-rules):
+ * core depends on no framework and no app; web and api depend on core,
+ * never on each other.
+ */
+const FRAMEWORK_IMPORTS = {
+  react: ['react', 'react-dom', 'react/*', 'react-dom/*', '@react-pdf/*'],
+  nest: ['@nestjs/*', '@prisma/*', 'prisma'],
+};
+
+/**
+ * @param {string[]} group
+ * @param {string} message
+ */
+function forbid(group, message) {
+  return group.map((name) => ({ group: [name], message }));
+}
+
+export default defineConfig(
+  {
+    ignores: ['**/dist/**', '**/build/**', '**/coverage/**', '**/node_modules/**'],
+  },
+
+  eslint.configs.recommended,
+  tsConfigs.strictTypeChecked,
+  tsConfigs.stylisticTypeChecked,
+  importX.flatConfigs.recommended,
+  importX.flatConfigs.typescript,
+
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    settings: {
+      'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true })],
+    },
+    rules: {
+      // Readability limits from docs/code-quality.md
+      complexity: ['error', 10],
+      'max-depth': ['error', 3],
+      'max-params': ['error', 3],
+      'max-lines-per-function': ['warn', { max: 40, skipBlankLines: true, skipComments: true }],
+
+      // Correctness
+      eqeqeq: ['error', 'always'],
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+
+      // Module structure
+      'import-x/no-cycle': 'error',
+      'import-x/no-self-import': 'error',
+      'import-x/no-relative-packages': 'error',
+      'import-x/no-default-export': 'error',
+    },
+  },
+
+  {
+    files: ['packages/core/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...forbid(
+              [...FRAMEWORK_IMPORTS.react, ...FRAMEWORK_IMPORTS.nest],
+              'core must stay framework-free (ADR-0001).',
+            ),
+            ...forbid(
+              ['@resume-builder/web', '@resume-builder/api'],
+              'core must not depend on an app.',
+            ),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...forbid(FRAMEWORK_IMPORTS.nest, 'The web app must not use backend libraries.'),
+            ...forbid(['@resume-builder/api'], 'web talks to api over HTTP only.'),
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/api/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...forbid(FRAMEWORK_IMPORTS.react, 'The API must not use frontend libraries.'),
+            ...forbid(['@resume-builder/web'], 'api must not depend on web.'),
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts'],
+    rules: {
+      'max-lines-per-function': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+  {
+    // Tool config files must use default exports, and aren't part of any package's tsconfig.
+    files: ['**/*.config.{js,mjs,cjs,ts}'],
+    extends: [tsConfigs.disableTypeChecked],
+    languageOptions: { globals: globals.node },
+    rules: { 'import-x/no-default-export': 'off' },
+  },
+
+  prettier,
+);

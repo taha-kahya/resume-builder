@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+**/dist
+**/build
+**/coverage
+
+# Docs are written by hand; table alignment rewrites would make diffs noisy.
+**/*.md

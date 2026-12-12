@@ -18,7 +18,7 @@ The engineering rules for this codebase: principles, conventions, the code smell
 - **Package dependencies:** `web → core`, `api → core`; never `web ↔ api`, never `core → anything`. See [ADR-0001](decisions/0001-monorepo-with-shared-core.md).
 - **Feature folders** (web) and **Nest modules** (api) expose a public surface through `index.ts`. Deep imports into another feature's internals are not allowed.
 - **No circular imports.**
-- Enforced by ESLint (`import/no-cycle`, restricted import paths per package).
+- Enforced by ESLint (`import-x/no-cycle`, restricted imports per package in `eslint.config.js`).
 
 ## TypeScript
 
@@ -107,7 +107,7 @@ Names say *what* something is in domain terms (`documentEntry`, not `item2` or `
 | Tool | Enforces |
 |---|---|
 | TypeScript (strict) | Types, exhaustiveness, null safety |
-| ESLint | `no-explicit-any`, `no-non-null-assertion`, `import/no-cycle`, package boundaries, `complexity` and `max-depth` limits, React hooks rules |
+| ESLint | `no-explicit-any`, `no-non-null-assertion`, `import-x/no-cycle`, package boundaries, `complexity` and `max-depth` limits, React hooks rules |
 | Prettier | Formatting; no style debates in review |
 | CI (GitHub Actions) | `lint`, `typecheck` and `test` run on every push to `main` |
 
