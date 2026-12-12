@@ -29,13 +29,14 @@ apps/web/src/
 │   ├── editor/
 │   │   ├── state/            editorReducer, EditorProvider, useEditor
 │   │   ├── panels/           SectionList, EntryForm, ThemePanel, ApplicationPanel
+│   │   ├── preview/          PreviewPane, usePreviewPdf, usePdfPages, zoom
 │   │   ├── history/          revision list + restore
 │   │   ├── validation/       findings panel
 │   │   └── profile-sync/     update banner + review dialog
 │   └── rendering/
 │       ├── react-pdf/        ReactPdfAdapter, node renderers, font registration
-│       ├── PreviewPane.tsx
-│       └── useExportPdf.ts
+│       ├── pdfjs/            draws PDF pages on canvases for the preview
+│       └── rendering-services.ts   the seam the editor uses (injected via context)
 └── shared/
     ├── api/                  HTTP client (base URL, auth header, error mapping)
     ├── ui/                   generic components: Button, Dialog, TextField…
@@ -111,17 +112,20 @@ Pending changes are saved when the editor closes, and closing the tab with unsav
 
 ```mermaid
 flowchart LR
-    state[Editor document] --> deb[useDebouncedValue ~400 ms]
-    deb --> pipe["renderPipeline(content)<br/>core: placeholders → layout strategy"]
+    state[Editor document] --> deb[useDebouncedValue 400 ms]
+    deb --> pipe["RenderPipeline.render(content)<br/>core: placeholders → layout strategy"]
     pipe --> tree[RenderTree]
-    tree --> adapter[ReactPdfAdapter]
-    adapter --> preview[PreviewPane]
-    adapter --> exp[useExportPdf → Blob → download]
+    tree --> adapter["ReactPdfAdapter.toPdf"]
+    adapter --> blob[PDF Blob]
+    blob --> pages["pdf.js: one canvas per page"] --> preview[PreviewPane]
+    blob --> exp[useExportPdf → download]
 ```
 
-- `PreviewPane` and `useExportPdf` depend on the `DocumentRenderer` interface, never on react-pdf directly. See [Adapter](../design-patterns/adapter.md).
-- Rendering is debounced, and an in-flight render is discarded if a newer one starts, so typing stays responsive.
-- Fonts are registered once at startup from files bundled with the app, so output does not depend on fonts installed on the user's machine.
+- **The preview is the real PDF.** `usePreviewPdf` renders the exported file itself, and `usePdfPages` draws its pages with pdf.js on canvases on the desk, so what the user sees is exactly what they download: page breaks included. (react-pdf's own viewer embeds the browser's PDF viewer in an iframe, with its toolbar and a reload flash on every change.)
+- The editor depends on `RenderingServices` (`loadRenderer`, `openPdf`), provided through `RenderingServicesContext`, never on react-pdf or pdf.js directly. The real services load both libraries on first use, so they are not part of the app's first download; tests pass fakes. See [Adapter](../design-patterns/adapter.md).
+- Rendering is debounced (`PREVIEW_DELAY_MS`, 400 ms), and a render that finishes after a newer one started is thrown away, so typing stays responsive. While a render is pending the toolbar says "Updating…"; if one fails, the last good preview stays and the toolbar says so.
+- Pages are drawn off-screen and then copied, and the previous pages stay until the new PDF is open, so the preview never flashes blank.
+- Fonts are registered once from files bundled with the app, so output does not depend on fonts installed on the user's machine.
 
 ## Testing
 
