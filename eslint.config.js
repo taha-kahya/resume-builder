@@ -52,7 +52,14 @@ export default defineConfig(
       },
     },
     settings: {
-      'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true })],
+      'import-x/resolver-next': [
+        createTypeScriptImportResolver({
+          alwaysTryTypes: true,
+          // Resolve workspace packages to their TypeScript sources, like tsc, Vite and Jest do,
+          // so linting works before @resume-builder/core is built (e.g. in CI).
+          conditionNames: ['source', 'types', 'import', 'require', 'node', 'browser', 'default'],
+        }),
+      ],
     },
     rules: {
       // Readability limits from docs/code-quality.md
