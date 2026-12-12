@@ -4,6 +4,7 @@ export * from './document/resume-document.ts';
 export * from './editor/command-history.ts';
 export type * from './editor/command.ts';
 export * from './editor/entry-commands.ts';
+export * from './editor/section-commands.ts';
 export * from './editor/update-field-command.ts';
 export * from './model/dates.ts';
 export * from './model/document-content.ts';

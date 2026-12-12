@@ -76,7 +76,7 @@ type EditorAction =
 ```
 
 - The reducer delegates to `CommandHistory`, which is pure and immutable, so the reducer stays a few lines long and all undo logic is tested in `core`.
-- UI components never change the document directly. They create a command (e.g. `UpdateFieldCommand.create(document, path, value)`) and dispatch it. See [Command](../design-patterns/command.md).
+- UI components never change the document directly. They create a command (e.g. `UpdateFieldCommand.create(document, { path, value })`) and dispatch it. See [Command](../design-patterns/command.md).
 - `useEditor()` exposes `execute`, `undo`, `redo`, `canUndo`, `canRedo` and the current document.
 
 ### Autosave

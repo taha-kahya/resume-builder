@@ -13,7 +13,7 @@ Snapshotting the whole document on every keystroke would also work, but it makes
 | GoF role | Our class | Responsibility |
 |---|---|---|
 | **Command** | `Command` interface | `execute(doc)`, `undo(doc)`, optional `mergeWith(next)` |
-| **ConcreteCommand** | `UpdateFieldCommand`, `AddEntryCommand`, `RemoveEntryCommand`, `MoveSectionCommand`, `UpdateSectionCommand`, `ChangeLayoutCommand`, `UpdateThemeCommand`, `SetApplicationContextCommand`, `ApplyProfileUpdatesCommand`, `RestoreRevisionCommand` | Each holds exactly the data needed to apply and reverse one change |
+| **ConcreteCommand** | `UpdateFieldCommand`, `AddEntryCommand`, `RemoveEntryCommand`, `MoveSectionCommand`, `SetSectionVisibilityCommand`, `ChangeLayoutCommand`, `UpdateThemeCommand`, `SetApplicationContextCommand`, `ApplyProfileUpdatesCommand`, `RestoreRevisionCommand` | Each holds exactly the data needed to apply and reverse one change |
 | **Receiver** | `DocumentContent` + pure operations in `core/document/operations` (`setField`, `insertEntry`, `moveSection`…) | The actual data changes; commands call these instead of manipulating JSON themselves |
 | **Invoker** | `CommandHistory` | Executes commands and keeps the undo (`past`) and redo (`future`) stacks |
 | **Client** | Editor UI components | Create commands from user actions and dispatch them to the reducer |
@@ -43,7 +43,7 @@ classDiagram
         -path: FieldPath
         -before: unknown
         -after: unknown
-        +create(doc, path, value)$ UpdateFieldCommand
+        +create(doc, update)$ UpdateFieldCommand
         +mergeWith(next) Command | undefined
     }
     class MoveSectionCommand {
@@ -86,7 +86,7 @@ sequenceDiagram
     participant H as CommandHistory (invoker)
     participant C as UpdateFieldCommand
 
-    UI->>UI: UpdateFieldCommand.create(doc, path, "Senior Engineer")
+    UI->>UI: UpdateFieldCommand.create(doc, { path, value: "Senior Engineer" })
     UI->>R: dispatch({ type: 'execute', command })
     R->>H: execute(command, doc)
     H->>C: execute(doc)
@@ -103,7 +103,9 @@ sequenceDiagram
 ## Design details
 
 - **Immutable and pure.** `execute` and `undo` return a new `DocumentContent` and never mutate their input. `CommandHistory` is immutable too: each operation returns a new history. This fits `useReducer` naturally and makes every command trivial to unit-test.
-- **Commands capture state when created.** `UpdateFieldCommand.create(doc, path, value)` reads the current value as `before`, so a command is a self-contained, reversible fact.
+- **Commands capture state when created.** `UpdateFieldCommand.create(doc, { path, value })` reads the current value as `before`, so a command is a self-contained, reversible fact.
+- **One command for all text edits.** A `FieldPath` addresses a personal detail, a section's title or summary text, or an entry field, so `UpdateFieldCommand` handles all of them, and typing merges the same way everywhere.
+- **Invalid edits fail fast.** The receiver operations validate every change against the schema and throw `InvalidEditError`; `CommandHistory` is then left unchanged.
 - **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty. Merging only happens between two consecutive *executes*: after an undo or redo, the next edit starts a new step, so undo never reverts more than the user expects.
 - **Bounded history.** At most 100 commands are kept; the oldest are dropped.
 - **Overrides are part of the command.** Editing a field of a sourced entry also records the field in `overriddenFields`, inside the same command. Undo therefore reverts both together (see [profile sync](../architecture/data-model.md#profile-sync)).
