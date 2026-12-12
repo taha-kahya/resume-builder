@@ -103,7 +103,7 @@ This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what 
 ## Design details
 
 - **Switching layout changes data, not content.** `ChangeLayoutCommand` only replaces `content.layout.id`, so switching back and forth is lossless and undoable.
-- **No switch on layout id anywhere.** Adding a layout means one new class plus one `register` call (open/closed principle).
+- **No switch on layout id anywhere.** Adding a layout means one new class plus one `register` call in `createLayoutRegistry()` (open/closed principle).
 - **Pure functions.** `arrange` has no side effects, so layouts are tested by comparing trees.
 - **Shared rules live in the context.** Hidden sections and sections with nothing in them are removed by the pipeline, so no layout can forget to.
 - **Template = strategy + theme.** A template is just `{ layoutId, defaultTheme }`, so no extra class hierarchy is needed.
