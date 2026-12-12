@@ -1,3 +1,6 @@
+export * from './document/errors.ts';
+export * from './document/operations/index.ts';
+export * from './document/resume-document.ts';
 export * from './model/dates.ts';
 export * from './model/document-content.ts';
 export * from './model/entries.ts';
