@@ -110,6 +110,19 @@ Restoring is done in the client with an undoable command, followed by a normal `
 { "statusCode": 409, "error": "StaleWrite", "message": "The document was modified elsewhere." }
 ```
 
+Services throw subclasses of `DomainError`, each with a *kind* (`invalid`, `unauthorized`, `not-found`, `conflict`) and a `code`. The global `DomainErrorFilter` maps the kind to the status code (400, 401, 404, 409) and the code to `error`. Validation failures from `ZodValidationPipe` use the same shape, plus every problem found:
+
+```json
+{
+  "statusCode": 400,
+  "error": "Validation",
+  "message": "The request is invalid.",
+  "issues": [{ "path": "email", "message": "Invalid email address" }]
+}
+```
+
+Any other error becomes a plain *500* without internal details.
+
 ## Testing
 
 | Level | Tool | Scope |
