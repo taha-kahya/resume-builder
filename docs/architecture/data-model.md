@@ -157,7 +157,7 @@ The same mechanism applies to `personal` (versioned by `Profile.personalVersion`
 ([F4](../product/features.md#f4-application-context-))
 
 - Syntax: `{{key}}`, where `key` is `company` or `role`. Whitespace inside the braces is allowed: `{{ company }}`.
-- **Stored raw**, so the same text works for any application context. Resolved only during rendering, by `resolvePlaceholders(content)` in `core/rendering`, before the layout strategy runs.
+- **Stored raw**, so the same text works for any application context. Resolved only during rendering, by `resolvePlaceholders(content)` in `core/rendering`, before the layout strategy runs. It replaces placeholders in every text of the CV (personal details, section titles, the summary and entry fields) and returns `ResolvedContent`, the only type a layout accepts. `findPlaceholders(text)` lists them for validation.
 - Unknown keys and keys with no value are left visible in the output and reported by the placeholder validation handler. The user sees the problem rather than a silently blank space.
 
 ## JSON Resume mapping
