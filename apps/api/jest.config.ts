@@ -16,6 +16,8 @@ const shared = {
 } satisfies JestConfigWithTsJest;
 
 const config: JestConfigWithTsJest = {
+  // On GitHub Actions, failures also show as annotations on the run.
+  reporters: process.env.GITHUB_ACTIONS ? ['default', 'github-actions'] : ['default'],
   projects: [
     // Fast tests with no database: services with fake repositories, pipes, filters.
     { ...shared, displayName: 'unit', testRegex: String.raw`(?<!\.int)\.spec\.ts$` },
