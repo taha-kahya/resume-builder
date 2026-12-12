@@ -45,7 +45,7 @@ Run from the repository root:
 
 | Command | What it does |
 |---|---|
-| `pnpm dev` | Run web and api in watch mode |
+| `pnpm dev` | Build `core` once, then run core, web and api in watch mode |
 | `pnpm build` | Build all packages (core first, since the API build uses its output) |
 | `pnpm test` | Run all tests (Vitest for core and web, Jest for api). The API's integration tests need the database running (`docker compose up -d`). |
 | `pnpm lint` / `pnpm lint:fix` | ESLint across the workspace, including the package boundary rules |
@@ -54,7 +54,7 @@ Run from the repository root:
 
 To run a script in one package, filter by name, e.g. `pnpm --filter @resume-builder/core test`. Inside a package folder, plain `pnpm test` works too.
 
-Web and API tests import `core` straight from its TypeScript sources (the `source` export condition), so they need no build first.
+Web and API tests import `core` straight from its TypeScript sources (the `source` export condition), so they need no build first. The running API is different: it is plain Node and loads `core`'s compiled output, so `pnpm dev` builds `core` first. To run only the API, build `core` once yourself: `pnpm --filter @resume-builder/core build`.
 
 ### API tests
 

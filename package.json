@@ -9,7 +9,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "pnpm --recursive --parallel --if-present run dev",
+    "dev": "pnpm --filter @resume-builder/core build && pnpm --recursive --parallel --if-present run dev",
     "build": "pnpm --recursive --if-present run build",
     "test": "pnpm --recursive --if-present run test",
     "typecheck": "pnpm --recursive --if-present run typecheck",
