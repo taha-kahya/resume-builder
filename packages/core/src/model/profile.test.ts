@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { personalInfoSchema } from './personal.ts';
 import {
+  emptyProfileEntryData,
   newProfileEntrySchema,
   profileEntryDataPatchSchema,
   profileEntrySchema,
@@ -102,4 +103,15 @@ describe('newProfileEntrySchema', () => {
     expect(newProfileEntrySchema.safeParse({ kind: 'SKILL_GROUP', data }).success).toBe(true);
     expect(newProfileEntrySchema.safeParse({ kind: 'PROJECT', data }).success).toBe(false);
   });
+});
+
+describe('emptyProfileEntryData', () => {
+  it.each(['EDUCATION', 'EXPERIENCE', 'PROJECT', 'SKILL_GROUP'] as const)(
+    'is valid data for %s',
+    (kind) => {
+      expect(
+        newProfileEntrySchema.safeParse({ kind, data: emptyProfileEntryData(kind) }).success,
+      ).toBe(true);
+    },
+  );
 });

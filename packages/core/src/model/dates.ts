@@ -34,3 +34,18 @@ export function isDateRangeOrdered({ start, end }: DateRange): boolean {
   }
   return compareYearMonth(start, end) <= 0;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "2024-09" → "Sep 2024". */
+export function formatYearMonth(value: YearMonth): string {
+  const [year, month] = value.split('-');
+  return `${MONTHS[Number(month) - 1] ?? ''} ${year ?? ''}`;
+}
+
+/** "Sep 2020 – Jun 2024", "Sep 2020 – Present", "Sep 2020", or "" when no dates are set. */
+export function formatDateRange({ start, end }: DateRange): string {
+  const from = start === null ? '' : formatYearMonth(start);
+  const to = end === null ? '' : end === PRESENT ? 'Present' : formatYearMonth(end);
+  return [from, to].filter(Boolean).join(' – ');
+}

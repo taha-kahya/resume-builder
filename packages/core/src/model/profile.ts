@@ -14,6 +14,46 @@ export const PROFILE_ENTRY_DATA_SCHEMAS = {
 } as const;
 
 export type ProfileEntryKind = keyof typeof PROFILE_ENTRY_DATA_SCHEMAS;
+
+/** The data of a profile entry of the given kind. */
+export type ProfileEntryData<K extends ProfileEntryKind> = z.infer<
+  (typeof PROFILE_ENTRY_DATA_SCHEMAS)[K]
+>;
+
+const noPeriod = () => ({ start: null, end: null });
+
+const EMPTY_DATA: { [K in ProfileEntryKind]: () => ProfileEntryData<K> } = {
+  EDUCATION: () => ({
+    institution: '',
+    degree: '',
+    field: '',
+    period: noPeriod(),
+    gpa: '',
+    highlights: [],
+  }),
+  EXPERIENCE: () => ({
+    company: '',
+    position: '',
+    location: '',
+    period: noPeriod(),
+    highlights: [],
+  }),
+  PROJECT: () => ({
+    name: '',
+    role: '',
+    url: '',
+    period: noPeriod(),
+    description: '',
+    highlights: [],
+    technologies: [],
+  }),
+  SKILL_GROUP: () => ({ name: '', skills: [] }),
+};
+
+/** The data of a new, blank entry of the given kind. */
+export function emptyProfileEntryData<K extends ProfileEntryKind>(kind: K): ProfileEntryData<K> {
+  return EMPTY_DATA[kind]();
+}
 export const profileEntryKindSchema = z.enum(
   Object.keys(PROFILE_ENTRY_DATA_SCHEMAS) as [ProfileEntryKind, ...ProfileEntryKind[]],
 );

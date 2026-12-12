@@ -1,4 +1,12 @@
-import type { PersonalDetails, PersonalInfo, Profile } from '@resume-builder/core';
+import type {
+  NewProfileEntry,
+  PersonalDetails,
+  PersonalInfo,
+  Profile,
+  ProfileEntry,
+  ProfileEntryOrder,
+  ProfileEntryPatch,
+} from '@resume-builder/core';
 
 import { api } from '../../shared/api/index.ts';
 
@@ -6,4 +14,10 @@ export const profileApi = {
   get: () => api.get<Profile>('/profile'),
   updatePersonal: (personal: PersonalInfo) =>
     api.put<PersonalDetails>('/profile/personal', personal),
+  addEntry: (entry: NewProfileEntry) => api.post<ProfileEntry>('/profile/entries', entry),
+  updateEntry: (id: string, patch: ProfileEntryPatch) =>
+    api.patch<ProfileEntry>(`/profile/entries/${id}`, patch),
+  deleteEntry: (id: string) => api.delete(`/profile/entries/${id}`),
+  reorderEntries: (order: ProfileEntryOrder) =>
+    api.put<ProfileEntry[]>('/profile/entries/order', order),
 };

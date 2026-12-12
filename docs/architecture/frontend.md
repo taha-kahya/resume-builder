@@ -23,8 +23,8 @@ Organized **by feature**, not by file type, so related code sits together and fe
 apps/web/src/
 ├── app/                      App shell: router, providers (QueryClient, Auth), layout
 ├── features/
-│   ├── auth/                 login/register pages, useAuth, token storage
-│   ├── profile/              profile page, entry forms, JSON Resume import dialog
+│   ├── auth/                 login/register pages, session hooks, route guards
+│   ├── profile/              profile page, entry forms (entries/), JSON Resume import dialog
 │   ├── documents/            dashboard, new-CV wizard, document API hooks
 │   ├── editor/
 │   │   ├── state/            editorReducer, EditorProvider, useEditor
@@ -46,6 +46,12 @@ apps/web/src/
 - A feature exposes a small public surface through its `index.ts`. Other features import only from there.
 - `shared/` never imports from `features/`.
 - Components render; logic lives in hooks or in `core`. A component that grows past roughly 150 lines, or mixes data fetching with presentation, gets split.
+
+## Forms
+
+Forms use React Hook Form with the **same Zod schemas as the API** (from `core`), so the browser and the server agree on what is valid. API errors with field issues are shown next to the field; others above the submit button.
+
+Profile entry forms are **driven by a spec**, not written per kind. `features/profile/entries/entry-kinds.ts` describes each kind once: its title, its fields (each with a widget: `text`, `textarea`, `lines`, `tags`, `period`), and how to summarize an entry in a list. `EntryForm` and `EntryRow` render any kind from its spec and validate with the kind's schema, so adding a kind means adding a spec, not new components.
 
 ## State management
 

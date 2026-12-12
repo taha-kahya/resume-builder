@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   compareYearMonth,
   dateRangeSchema,
+  formatDateRange,
   isDateRangeOrdered,
   PRESENT,
   yearMonthSchema,
@@ -57,5 +58,19 @@ describe('isDateRangeOrdered', () => {
     expect(isDateRangeOrdered(range('2024-06', PRESENT))).toBe(true);
     expect(isDateRangeOrdered(range(null, '2020-01'))).toBe(true);
     expect(isDateRangeOrdered(range('2020-01', null))).toBe(true);
+  });
+});
+
+describe('formatDateRange', () => {
+  const range = (start: string | null, end: string | null): DateRange =>
+    dateRangeSchema.parse({ start, end });
+
+  it.each([
+    [range('2020-09', '2024-06'), 'Sep 2020 – Jun 2024'],
+    [range('2023-01', PRESENT), 'Jan 2023 – Present'],
+    [range('2023-12', null), 'Dec 2023'],
+    [range(null, null), ''],
+  ])('formats %j as %j', (value, expected) => {
+    expect(formatDateRange(value)).toBe(expected);
   });
 });
