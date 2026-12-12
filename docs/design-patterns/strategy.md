@@ -108,7 +108,7 @@ This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what 
 - **Shared rules live in the context.** Hidden sections and sections with nothing in them are removed by the pipeline, so no layout can forget to.
 - **Template = strategy + theme.** A template is just `{ layoutId, defaultTheme }`, so no extra class hierarchy is needed.
 
-## Code location and tests *(planned)*
+## Code location and tests
 
 | What | Where |
 |---|---|
