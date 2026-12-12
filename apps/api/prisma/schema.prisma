@@ -1,4 +1,5 @@
 // Database schema. Models are added feature by feature; see docs/architecture/data-model.md.
+// JSON columns hold values defined by the Zod schemas in @resume-builder/core.
 
 generator client {
   provider     = "prisma-client"
@@ -8,4 +9,60 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  /// Stored lowercased, so lookups are case-insensitive.
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  profile Profile?
+
+  @@map("users")
+}
+
+model Profile {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  userId          String   @unique @map("user_id") @db.Uuid
+  /// PersonalInfo
+  personal        Json
+  /// Incremented on every edit of `personal`; drives profile sync.
+  personalVersion Int      @default(1) @map("personal_version")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries ProfileEntry[]
+
+  @@map("profiles")
+}
+
+enum ProfileEntryKind {
+  EDUCATION
+  EXPERIENCE
+  PROJECT
+  SKILL_GROUP
+
+  @@map("profile_entry_kind")
+}
+
+model ProfileEntry {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  profileId String           @map("profile_id") @db.Uuid
+  kind      ProfileEntryKind
+  /// Education | Experience | Project | SkillGroup, depending on `kind`
+  data      Json
+  /// Order within entries of the same kind, starting at 0.
+  position  Int
+  /// Incremented on every edit; drives profile sync.
+  version   Int              @default(1)
+  createdAt DateTime         @default(now()) @map("created_at")
+  updatedAt DateTime         @updatedAt @map("updated_at")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, kind, position])
+  @@map("profile_entries")
 }
