@@ -12,9 +12,9 @@ Without Strategy, layout logic turns into `if (layout === 'two-column') … else
 
 | GoF role | Our class | Responsibility |
 |---|---|---|
-| **Strategy** | `LayoutStrategy` interface | `arrange(content, theme): RenderTree` |
+| **Strategy** | `LayoutStrategy` interface | `arrange(content): RenderNode[]`: the page body for resolved content |
 | **ConcreteStrategy** | `SingleColumnLayout`, `TwoColumnLayout` (later: `CompactLayout`) | Decide where each section goes on the page |
-| **Context** | `RenderPipeline` | Looks up the strategy for `content.layout.id` in the `LayoutRegistry` and delegates to it |
+| **Context** | `RenderPipeline` | Resolves placeholders, removes hidden and empty sections, looks up the strategy for `content.layout.id` in the `LayoutRegistry`, delegates to it and wraps the result in a `RenderTree` |
 
 Shared building blocks (`SectionBlockBuilder`: how one experience entry or skill group becomes render nodes) are used by every layout. A strategy decides **placement**; it doesn't duplicate how sections are rendered.
 
@@ -26,14 +26,15 @@ classDiagram
         <<interface>>
         +id: LayoutId
         +displayName: string
-        +arrange(content: ResolvedContent, theme: Theme) RenderTree
+        +description: string
+        +arrange(content: ResolvedContent) RenderNode[]
     }
     class SingleColumnLayout {
-        +arrange(content, theme) RenderTree
+        +arrange(content) RenderNode[]
     }
     class TwoColumnLayout {
         -sidebarKinds: SectionKind[]
-        +arrange(content, theme) RenderTree
+        +arrange(content) RenderNode[]
     }
     class LayoutRegistry {
         -strategies: Map~LayoutId, LayoutStrategy~
@@ -101,6 +102,7 @@ This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what 
 - **Switching layout changes data, not content.** `ChangeLayoutCommand` only replaces `content.layout.id`, so switching back and forth is lossless and undoable.
 - **No switch on layout id anywhere.** Adding a layout means one new class plus one `register` call (open/closed principle).
 - **Pure functions.** `arrange` has no side effects, so layouts are tested by comparing trees.
+- **Shared rules live in the context.** Hidden sections and sections with nothing in them are removed by the pipeline, so no layout can forget to.
 - **Template = strategy + theme.** A template is just `{ layoutId, defaultTheme }`, so no extra class hierarchy is needed.
 
 ## Code location and tests *(planned)*

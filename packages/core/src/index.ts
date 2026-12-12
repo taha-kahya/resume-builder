@@ -9,6 +9,7 @@ export * from './editor/entry-commands.ts';
 export * from './editor/section-commands.ts';
 export * from './editor/set-application-context-command.ts';
 export * from './editor/update-field-command.ts';
+export * from './layout/index.ts';
 export * from './model/auth.ts';
 export * from './model/dates.ts';
 export * from './model/document-content.ts';
