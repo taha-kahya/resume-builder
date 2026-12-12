@@ -30,13 +30,15 @@ apps/web/src/
 │   │   ├── state/            editorReducer, EditorProvider, useEditor
 │   │   ├── panels/           SectionList, EntryForm, ThemePanel, ApplicationPanel
 │   │   ├── preview/          PreviewPane, usePreviewPdf, usePdfPages, zoom
+│   │   ├── export/           ExportButton, useExportPdf
 │   │   ├── history/          revision list + restore
 │   │   ├── validation/       findings panel
 │   │   └── profile-sync/     update banner + review dialog
 │   └── rendering/
 │       ├── react-pdf/        ReactPdfAdapter, node renderers, font registration
 │       ├── pdfjs/            draws PDF pages on canvases for the preview
-│       └── rendering-services.ts   the seam the editor uses (injected via context)
+│       ├── rendering-services.ts   the seam the editor uses (injected via context)
+│       └── use-render-pdf.ts       content → PDF (core pipeline, then the renderer)
 └── shared/
     ├── api/                  HTTP client (base URL, auth header, error mapping)
     ├── ui/                   generic components: Button, Dialog, TextField…
@@ -125,6 +127,7 @@ flowchart LR
 - The editor depends on `RenderingServices` (`loadRenderer`, `openPdf`), provided through `RenderingServicesContext`, never on react-pdf or pdf.js directly. The real services load both libraries on first use, so they are not part of the app's first download; tests pass fakes. See [Adapter](../design-patterns/adapter.md).
 - Rendering is debounced (`PREVIEW_DELAY_MS`, 400 ms), and a render that finishes after a newer one started is thrown away, so typing stays responsive. While a render is pending the toolbar says "Updating…"; if one fails, the last good preview stays and the toolbar says so.
 - Pages are drawn off-screen and then copied, and the previous pages stay until the new PDF is open, so the preview never flashes blank.
+- **Export** (`useExportPdf`) renders the document as it is at the click, not the debounced preview, and downloads it named after the CV's title (`toFileName` replaces characters file systems reject). Preview and export share `useRenderPdf`, so they cannot drift apart. The text in the PDF is real text, so applicant tracking systems can read it.
 - Fonts are registered once from files bundled with the app, so output does not depend on fonts installed on the user's machine.
 
 ## Testing

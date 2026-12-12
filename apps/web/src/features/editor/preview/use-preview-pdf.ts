@@ -1,13 +1,11 @@
-import { createRenderPipeline, type DocumentContent } from '@resume-builder/core';
+import type { DocumentContent } from '@resume-builder/core';
 import { useEffect, useState } from 'react';
 
-import { useRenderingServices } from '../../rendering/rendering-services.ts';
+import { useRenderPdf } from '../../rendering/use-render-pdf.ts';
 import { useDebouncedValue } from '../../../shared/hooks/use-debounced-value.ts';
 
 /** How long typing must pause before the preview is rendered again. */
 export const PREVIEW_DELAY_MS = 400;
-
-const pipeline = createRenderPipeline();
 
 interface Rendered {
   /** The content this result was rendered from. */
@@ -30,30 +28,28 @@ export interface PreviewPdf {
  * finishes after a newer one has started is thrown away.
  */
 export function usePreviewPdf(content: DocumentContent): PreviewPdf {
-  const { loadRenderer } = useRenderingServices();
+  const renderPdf = useRenderPdf();
   const settled = useDebouncedValue(content, PREVIEW_DELAY_MS);
   const [rendered, setRendered] = useState<Rendered>();
 
   useEffect(() => {
     let current = true;
-    loadRenderer()
-      .then((renderer) => renderer.toPdf(pipeline.render(settled)))
-      .then(
-        (pdf) => {
-          if (current) {
-            setRendered({ source: settled, pdf, failed: false });
-          }
-        },
-        () => {
-          if (current) {
-            setRendered((previous) => ({ source: settled, pdf: previous?.pdf, failed: true }));
-          }
-        },
-      );
+    renderPdf(settled).then(
+      (pdf) => {
+        if (current) {
+          setRendered({ source: settled, pdf, failed: false });
+        }
+      },
+      () => {
+        if (current) {
+          setRendered((previous) => ({ source: settled, pdf: previous?.pdf, failed: true }));
+        }
+      },
+    );
     return () => {
       current = false;
     };
-  }, [settled, loadRenderer]);
+  }, [settled, renderPdf]);
 
   return {
     pdf: rendered?.pdf,
