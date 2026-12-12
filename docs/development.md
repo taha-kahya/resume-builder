@@ -13,7 +13,7 @@ How to set up, run and test the project, and how changes flow into `main`. Setup
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env      # then set JWT_SECRET
-docker compose up -d                        # PostgreSQL on localhost:5432
+docker compose up -d                        # PostgreSQL on localhost:5433
 pnpm --filter api prisma migrate dev        # create the schema
 pnpm dev                                    # web on :5173, api on :3000
 ```
