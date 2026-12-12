@@ -1,0 +1,11 @@
+// Database schema. Models are added feature by feature; see docs/architecture/data-model.md.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

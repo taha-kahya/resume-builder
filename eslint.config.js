@@ -29,7 +29,13 @@ function forbid(group, message) {
 
 export default defineConfig(
   {
-    ignores: ['**/dist/**', '**/build/**', '**/coverage/**', '**/node_modules/**'],
+    ignores: [
+      '**/dist/**',
+      '**/build/**',
+      '**/coverage/**',
+      '**/node_modules/**',
+      '**/generated/**',
+    ],
   },
 
   eslint.configs.recommended,

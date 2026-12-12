@@ -7,8 +7,13 @@ packages:
 catalog:
   typescript: 6.0.3
   vitest: ^5.1.0
+  zod: ^4.0.0
 
 # Dependency install scripts must be approved here (pnpm blocks them by default).
 allowBuilds:
   # Ships prebuilt binaries; its install script only compiles a fallback from source.
   '@parcel/watcher': false
+  # Downloads the schema engine binary that `prisma migrate` needs.
+  '@prisma/engines': true
+  # Only checks the Node.js version, which `engines` in package.json already covers.
+  prisma: false
