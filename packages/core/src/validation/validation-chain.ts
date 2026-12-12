@@ -1,5 +1,6 @@
 import type { DocumentContent } from '../model/document-content.ts';
 import type { Finding } from './finding.ts';
+import { PlaceholderHandler } from './placeholder-handler.ts';
 import { RequiredFieldsHandler } from './required-fields-handler.ts';
 import { SchemaHandler } from './schema-handler.ts';
 import type { ValidationHandler } from './validation-handler.ts';
@@ -10,7 +11,7 @@ import type { ValidationHandler } from './validation-handler.ts';
  */
 export function buildValidationChain(): ValidationHandler {
   const head = new SchemaHandler();
-  head.setNext(new RequiredFieldsHandler());
+  head.setNext(new RequiredFieldsHandler()).setNext(new PlaceholderHandler());
   return head;
 }
 

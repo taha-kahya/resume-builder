@@ -6,7 +6,7 @@ import {
   entryFieldPath,
   printedEntries,
   type PrintedEntry,
-} from './printed-entries.ts';
+} from './printed-content.ts';
 import { ValidationHandler, type ValidationContext } from './validation-handler.ts';
 
 /** A required field and how it is called in a finding. */
