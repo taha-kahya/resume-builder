@@ -6,11 +6,14 @@ import { InvalidEditError } from '../errors.ts';
 import { getEntry, replaceEntry, type EntryLocation } from './entries.ts';
 import { getSection, replaceSection } from './sections.ts';
 
+/** Addresses a field of an entry's data, e.g. an experience's position. */
+export type EntryFieldPath = { readonly scope: 'entry'; readonly field: string } & EntryLocation;
+
 /** Addresses one editable value: a personal detail, a section's title or text, or an entry field. */
 export type FieldPath =
   | { readonly scope: 'personal'; readonly field: keyof PersonalInfo }
   | { readonly scope: 'section'; readonly sectionId: SectionId; readonly field: 'title' | 'text' }
-  | ({ readonly scope: 'entry'; readonly field: string } & EntryLocation);
+  | EntryFieldPath;
 
 export function getField(content: DocumentContent, path: FieldPath): unknown {
   switch (path.scope) {
@@ -42,9 +45,29 @@ export function setField(
     case 'entry': {
       const entry = getEntry(content, path);
       fieldOf(entry.data, path.field);
-      const candidate = { ...entry, data: { ...entry.data, [path.field]: value } };
-      return replaceEntry(content, path, candidate);
+      return replaceEntry(content, path, {
+        ...entry,
+        data: { ...entry.data, [path.field]: value },
+      });
     }
+    default:
+      return assertNever(path);
+  }
+}
+
+/** True when both paths address the same value. */
+export function isSameField(a: FieldPath, b: FieldPath): boolean {
+  return fieldKey(a) === fieldKey(b);
+}
+
+function fieldKey(path: FieldPath): string {
+  switch (path.scope) {
+    case 'personal':
+      return `personal/${path.field}`;
+    case 'section':
+      return `section/${path.sectionId}/${path.field}`;
+    case 'entry':
+      return `entry/${path.sectionId}/${path.entryId}/${path.field}`;
     default:
       return assertNever(path);
   }

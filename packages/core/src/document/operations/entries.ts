@@ -59,11 +59,17 @@ export function removeEntry(content: DocumentContent, location: EntryLocation): 
   });
 }
 
+/** An edited entry that has not been validated yet. */
+export interface EntryCandidate {
+  readonly id: EntryId;
+  readonly [field: string]: unknown;
+}
+
 /** Replaces the entry at the location. The candidate is validated with its section. */
 export function replaceEntry(
   content: DocumentContent,
   location: EntryLocation,
-  candidate: { readonly id: EntryId },
+  candidate: EntryCandidate,
 ): DocumentContent {
   if (candidate.id !== location.entryId) {
     throw new InvalidEditError('An entry edit cannot change the entry id');

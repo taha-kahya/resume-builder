@@ -3,6 +3,7 @@ export * from './document/operations/index.ts';
 export * from './document/resume-document.ts';
 export * from './editor/command-history.ts';
 export type * from './editor/command.ts';
+export * from './editor/update-field-command.ts';
 export * from './model/dates.ts';
 export * from './model/document-content.ts';
 export * from './model/entries.ts';
