@@ -27,6 +27,9 @@ const config: JestConfigWithTsJest = {
       displayName: 'integration',
       testRegex: String.raw`\.int-spec\.ts$`,
       globalSetup: '<rootDir>/test/global-setup.ts',
+      // Each file starts the app and registers users (bcrypt is slow on purpose);
+      // with every package's tests running in parallel, 5 s is too tight.
+      testTimeout: 20_000,
     },
   ],
 };
