@@ -7,9 +7,15 @@ import { SaveStatusIndicator } from './save/SaveStatusIndicator.tsx';
 import type { Autosave } from './save/use-autosave.ts';
 import { useEditor } from './state/editor-context.ts';
 import { UndoRedoButtons } from './UndoRedoButtons.tsx';
+import { FindingsButton } from './validation/FindingsButton.tsx';
+
+export interface EditorTopBarProps {
+  autosave: Autosave;
+  onShowFindings: () => void;
+}
 
 /** Back to the dashboard, the title, the application and the editor actions. */
-export function EditorTopBar({ autosave }: { autosave: Autosave }) {
+export function EditorTopBar({ autosave, onShowFindings }: EditorTopBarProps) {
   const { title, document } = useEditor();
   const { company, role } = document.application;
   const application = [company, role].filter(Boolean).join(' · ');
@@ -29,6 +35,7 @@ export function EditorTopBar({ autosave }: { autosave: Autosave }) {
       <div className="ml-auto flex items-center gap-4">
         <UndoRedoButtons />
         <SaveStatusIndicator {...autosave} />
+        <FindingsButton onClick={onShowFindings} />
         <ExportButton />
       </div>
     </header>

@@ -1,6 +1,7 @@
 import type { PersonalInfo } from '@resume-builder/core';
 
 import { CommandTextField, type CommandTextFieldProps } from '../fields/CommandTextField.tsx';
+import { FieldAnchor } from '../validation/FieldAnchor.tsx';
 import { LinksEditor } from './LinksEditor.tsx';
 
 type TextFieldSpec = Pick<CommandTextFieldProps, 'label' | 'type' | 'placeholder'> & {
@@ -23,7 +24,9 @@ export function PersonalPanel() {
       {FIELDS.map(({ field, ...props }) => (
         <CommandTextField key={field} path={{ scope: 'personal', field }} {...props} />
       ))}
-      <LinksEditor />
+      <FieldAnchor path={{ scope: 'personal', field: 'links' }}>
+        <LinksEditor />
+      </FieldAnchor>
     </div>
   );
 }

@@ -1,23 +1,34 @@
-import { assertNever, type DocumentContent } from '@resume-builder/core';
+import { assertNever, type DocumentContent, type FieldPath } from '@resume-builder/core';
 
 import { useEditor } from '../state/editor-context.ts';
+import { FindingsPanel } from '../validation/FindingsPanel.tsx';
 import { ApplicationPanel } from './ApplicationPanel.tsx';
 import { DesignPanel } from './design/DesignPanel.tsx';
 import { PersonalPanel } from './PersonalPanel.tsx';
 import { SectionPanel } from './SectionPanel.tsx';
 import type { EditorSelection } from './selection.ts';
 
-/** The fields of whatever is selected in the rail. */
-export function FormPanel({ selection }: { selection: EditorSelection }) {
+export interface FormPanelProps {
+  selection: EditorSelection;
+  /** Shows a field, from the findings panel. */
+  onJump: (path: FieldPath) => void;
+}
+
+/** The fields of whatever is selected in the rail, or the findings. */
+export function FormPanel({ selection, onJump }: FormPanelProps) {
   const { document } = useEditor();
   return (
     <section aria-label="Edit" className="overflow-y-auto border-r border-rule p-6">
-      {panelFor(selection, document)}
+      {panelFor(selection, document, onJump)}
     </section>
   );
 }
 
-function panelFor(selection: EditorSelection, document: DocumentContent) {
+function panelFor(
+  selection: EditorSelection,
+  document: DocumentContent,
+  onJump: FormPanelProps['onJump'],
+) {
   switch (selection.kind) {
     case 'application':
       return <ApplicationPanel />;
@@ -25,6 +36,8 @@ function panelFor(selection: EditorSelection, document: DocumentContent) {
       return <PersonalPanel />;
     case 'design':
       return <DesignPanel />;
+    case 'findings':
+      return <FindingsPanel onJump={onJump} />;
     case 'section': {
       const section = document.sections.find((candidate) => candidate.id === selection.sectionId);
       return section && <SectionPanel key={section.id} section={section} />;

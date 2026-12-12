@@ -3,6 +3,8 @@ import { Eye, EyeOff } from 'lucide-react';
 
 import { cx, IconButton } from '../../../shared/ui/index.ts';
 import { useEditor } from '../state/editor-context.ts';
+import { useFindings } from '../validation/findings-context.ts';
+import { markedParts } from '../validation/marked-parts.ts';
 import type { EditorSelection } from './selection.ts';
 import { SortableSectionList } from './SortableSectionList.tsx';
 
@@ -14,6 +16,7 @@ export interface SectionRailProps {
 /** The application, personal details, design and the sections in CV order; pick one to edit it. */
 export function SectionRail({ selection, onSelect }: SectionRailProps) {
   const { document, execute } = useEditor();
+  const marked = markedParts(useFindings());
   const toggle = (section: Section) => {
     execute(
       SetSectionVisibilityCommand.create(document, {
@@ -37,6 +40,7 @@ export function SectionRail({ selection, onSelect }: SectionRailProps) {
       />
       <RailItem
         label="Personal details"
+        marked={marked.personal}
         selected={selection.kind === 'personal'}
         onSelect={() => {
           onSelect({ kind: 'personal' });
@@ -56,6 +60,7 @@ export function SectionRail({ selection, onSelect }: SectionRailProps) {
             <RailItem
               label={section.title || 'Untitled section'}
               muted={!section.visible}
+              marked={marked.sections.has(section.id)}
               selected={selection.kind === 'section' && selection.sectionId === section.id}
               onSelect={() => {
                 onSelect({ kind: 'section', sectionId: section.id });
@@ -84,22 +89,26 @@ interface RailItemProps {
   label: string;
   selected: boolean;
   muted?: boolean;
+  /** Has validation findings: shows a proofreader's mark. */
+  marked?: boolean;
   onSelect: () => void;
 }
 
-function RailItem({ label, selected, muted = false, onSelect }: RailItemProps) {
+function RailItem({ label, selected, muted = false, marked = false, onSelect }: RailItemProps) {
   return (
     <button
       type="button"
       aria-current={selected ? 'true' : undefined}
       onClick={onSelect}
       className={cx(
-        'w-full min-w-0 truncate rounded-control px-3 py-1.5 text-left transition-colors',
+        'flex w-full min-w-0 items-center gap-2 rounded-control px-3 py-1.5 text-left transition-colors',
         selected ? 'bg-accent-soft font-medium text-accent' : 'hover:bg-ink/5',
         muted && 'text-ink-muted line-through decoration-rule',
       )}
     >
-      {label}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {/* The findings panel lists the problems; the mark only points at where they are. */}
+      {marked && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-mark" />}
     </button>
   );
 }

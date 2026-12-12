@@ -60,7 +60,8 @@ export function isSameField(a: FieldPath, b: FieldPath): boolean {
   return fieldKey(a) === fieldKey(b);
 }
 
-function fieldKey(path: FieldPath): string {
+/** A string naming the value a path addresses: equal paths have equal keys. */
+export function fieldKey(path: FieldPath): string {
   switch (path.scope) {
     case 'personal':
       return `personal/${path.field}`;

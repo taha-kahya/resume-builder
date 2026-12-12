@@ -4,6 +4,7 @@ import { ChevronRight, Trash2 } from 'lucide-react';
 import { FieldWidget, specOf, type FieldSpec } from '../../profile/index.ts';
 import { Button } from '../../../shared/ui/index.ts';
 import { useCommandField } from '../fields/use-command-field.ts';
+import { FieldAnchor } from '../validation/FieldAnchor.tsx';
 
 export interface EntryEditorProps {
   section: EntrySection;
@@ -51,11 +52,16 @@ interface EntryFieldProps {
 }
 
 function EntryField({ field, section, entry }: EntryFieldProps) {
-  const { value, error, onChange } = useCommandField({
+  const path = {
     scope: 'entry',
     sectionId: section.id,
     entryId: entry.id,
     field: field.name,
-  });
-  return <FieldWidget spec={field} value={value} onChange={onChange} error={error} />;
+  } as const;
+  const { value, error, onChange } = useCommandField(path);
+  return (
+    <FieldAnchor path={path}>
+      <FieldWidget spec={field} value={value} onChange={onChange} error={error} />
+    </FieldAnchor>
+  );
 }

@@ -110,6 +110,14 @@ type EditorAction =
 
 Pending changes are saved when the editor closes, and closing the tab with unsaved changes asks for confirmation.
 
+### Validation
+
+`FindingsProvider` (`features/editor/validation/`) runs `validateDocument` from `core` once per document change and shares the findings through context, so the panel, the top bar and the marks never disagree ([Chain of Responsibility](../design-patterns/chain-of-responsibility.md)).
+
+- The top bar shows the count ("1 error, 2 warnings" or "No problems"); clicking it opens the **Checks** panel in the form panel, listing the findings in chain order.
+- Picking a finding **jumps to its field**: the editor selects the field's panel (rendered at once with `flushSync`), opens the collapsed entry it is in, and focuses its first input. Every editor field is wrapped in a `FieldAnchor`, which marks it with `data-field` (the path's `fieldKey`) and draws a proofreader's mark in the margin while it has findings.
+- Rail items with findings get a small terracotta mark too. The marks are decorative: screen readers get the findings from the panel, and each marked field carries its messages as hidden text.
+
 ## Preview and export
 
 ```mermaid
