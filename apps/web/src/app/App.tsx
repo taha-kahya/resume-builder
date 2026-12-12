@@ -1,8 +1,18 @@
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+
+import { createQueryClient } from './query-client.ts';
+import { routes } from './routes.tsx';
+
 export function App() {
+  // Created once per mounted app, not at import time, so tests stay isolated.
+  const [queryClient] = useState(createQueryClient);
+  const [router] = useState(() => createBrowserRouter(routes));
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-2">
-      <h1 className="font-serif text-4xl">Resume Builder</h1>
-      <p className="text-ink-muted">Your CV, on paper.</p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   );
 }
