@@ -1,0 +1,133 @@
+# Command
+
+> **Intent:** Encapsulate a request as an object, so that requests can be queued, logged and **undone**.
+
+## Problem in this application
+
+Users edit text, add and remove entries, reorder sections, and change the layout and theme, and **every one of these must be undoable and redoable** ([F8](../product/features.md#f8-undo-and-redo-)). Without a uniform abstraction, undo logic would be spread across every component that changes the document, and each new kind of edit would need its own special case.
+
+Snapshotting the whole document on every keystroke would also work, but it makes undo granularity hard to control. The Command pattern gives each edit a name ("Edit position", "Move section"), and lets consecutive typing merge into one undo step.
+
+## Participants
+
+| GoF role | Our class | Responsibility |
+|---|---|---|
+| **Command** | `Command` interface | `execute(doc)`, `undo(doc)`, optional `mergeWith(next)` |
+| **ConcreteCommand** | `UpdateFieldCommand`, `AddEntryCommand`, `RemoveEntryCommand`, `MoveSectionCommand`, `UpdateSectionCommand`, `ChangeLayoutCommand`, `UpdateThemeCommand`, `SetApplicationContextCommand`, `ApplyProfileUpdatesCommand`, `RestoreRevisionCommand` | Each holds exactly the data needed to apply and reverse one change |
+| **Receiver** | `DocumentContent` + pure operations in `core/document/operations` (`setField`, `insertEntry`, `moveSection`…) | The actual data changes; commands call these instead of manipulating JSON themselves |
+| **Invoker** | `CommandHistory` | Executes commands and keeps the undo (`past`) and redo (`future`) stacks |
+| **Client** | Editor UI components | Create commands from user actions and dispatch them to the reducer |
+
+## Class diagram
+
+```mermaid
+classDiagram
+    class Command {
+        <<interface>>
+        +label: string
+        +execute(doc: DocumentContent) DocumentContent
+        +undo(doc: DocumentContent) DocumentContent
+        +mergeWith(next: Command) Command | undefined
+    }
+    class CommandHistory {
+        -past: Command[]
+        -future: Command[]
+        -limit: number
+        +execute(cmd, doc) HistoryResult
+        +undo(doc) HistoryResult
+        +redo(doc) HistoryResult
+        +canUndo() boolean
+        +canRedo() boolean
+    }
+    class UpdateFieldCommand {
+        -path: FieldPath
+        -before: unknown
+        -after: unknown
+        +create(doc, path, value)$ UpdateFieldCommand
+        +mergeWith(next) Command | undefined
+    }
+    class MoveSectionCommand {
+        -sectionId: string
+        -fromIndex: number
+        -toIndex: number
+    }
+    class ChangeLayoutCommand {
+        -before: LayoutId
+        -after: LayoutId
+    }
+    class RestoreRevisionCommand {
+        -before: DocumentContent
+        -after: DocumentContent
+    }
+    class DocumentOperations {
+        <<module>>
+        +setField(doc, path, value)
+        +moveSection(doc, from, to)
+        +insertEntry(doc, sectionId, entry, index)
+    }
+
+    Command <|.. UpdateFieldCommand
+    Command <|.. MoveSectionCommand
+    Command <|.. ChangeLayoutCommand
+    Command <|.. RestoreRevisionCommand
+    CommandHistory o-- Command : past / future
+    UpdateFieldCommand ..> DocumentOperations
+    MoveSectionCommand ..> DocumentOperations
+```
+
+(The other concrete commands follow the same shape and are omitted for readability.)
+
+## Sequence: edit, undo, redo
+
+```mermaid
+sequenceDiagram
+    participant UI as EntryForm (client)
+    participant R as editorReducer
+    participant H as CommandHistory (invoker)
+    participant C as UpdateFieldCommand
+
+    UI->>UI: UpdateFieldCommand.create(doc, path, "Senior Engineer")
+    UI->>R: dispatch({ type: 'execute', command })
+    R->>H: execute(command, doc)
+    H->>C: execute(doc)
+    C-->>H: newDoc
+    H-->>R: { history', newDoc }
+
+    UI->>R: dispatch({ type: 'undo' })
+    R->>H: undo(newDoc)
+    H->>C: undo(newDoc)
+    C-->>H: doc
+    H-->>R: { history'', doc }
+```
+
+## Design details
+
+- **Immutable and pure.** `execute` and `undo` return a new `DocumentContent` and never mutate their input. `CommandHistory` is immutable too: each operation returns a new history. This fits `useReducer` naturally and makes every command trivial to unit-test.
+- **Commands capture state when created.** `UpdateFieldCommand.create(doc, path, value)` reads the current value as `before`, so a command is a self-contained, reversible fact.
+- **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty.
+- **Bounded history.** At most 100 commands are kept; the oldest are dropped.
+- **Overrides are part of the command.** Editing a field of a sourced entry also records the field in `overriddenFields`, inside the same command. Undo therefore reverts both together (see [profile sync](../architecture/data-model.md#profile-sync)).
+- **Executing a new command clears `future`.** This is standard redo semantics.
+
+## Code location and tests *(planned)*
+
+| What | Where |
+|---|---|
+| Interface, history, commands | `packages/core/src/editor/` |
+| Receiver operations | `packages/core/src/document/operations/` |
+| Reducer wiring | `apps/web/src/features/editor/state/` |
+
+Tests (Vitest), for every concrete command:
+- `undo(execute(doc))` deep-equals `doc`;
+- `execute` does not mutate its input;
+- history: undo/redo sequences, redo cleared after a new command, limit enforcement, merge behaviour.
+
+## Trade-offs and alternatives
+
+| Alternative | Why not |
+|---|---|
+| **Snapshot per change** (store the whole document after every edit) | Simple, but memory grows with document size, and it gives no names for history entries or control over grouping. We still use snapshots where they fit best: [Memento](memento.md) for saved revisions. |
+| **Diff/patch library** (e.g. Immer patches) | Generic, but hides the domain. "Move section" becomes an opaque patch, and merging rules get harder. |
+| **Mutable commands** (classic GoF, mutating the receiver) | Conflicts with React's immutable state model and makes tests order-dependent. |
+
+**Cost:** one class per kind of edit. That's intentional: each class is small and named after a user action, and adding a new edit never changes existing ones (open/closed principle).

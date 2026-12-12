@@ -1,0 +1,109 @@
+# Frontend
+
+Structure of `apps/web` *(planned)*: routes, folder layout, how editor state works, and the preview/export pipeline.
+
+## Routes
+
+| Path | Page | Auth |
+|---|---|---|
+| `/login`, `/register` | Auth forms | public |
+| `/` | Redirects to `/documents` | — |
+| `/documents` | Dashboard: document list, *New CV*, *Duplicate*, *Delete* | required |
+| `/documents/new` | New-CV wizard | required |
+| `/documents/:id` | Editor: form panel, preview pane, history and validation panels | required |
+| `/profile` | Profile editor, JSON Resume import/export | required |
+
+A `RequireAuth` route wrapper redirects to `/login` when there is no valid token. Each route has an error boundary.
+
+## Folder structure
+
+Organized **by feature**, not by file type, so related code sits together and features don't reach into each other's internals.
+
+```
+apps/web/src/
+├── app/                      App shell: router, providers (QueryClient, Auth), layout
+├── features/
+│   ├── auth/                 login/register pages, useAuth, token storage
+│   ├── profile/              profile page, entry forms, JSON Resume import dialog
+│   ├── documents/            dashboard, new-CV wizard, document API hooks
+│   ├── editor/
+│   │   ├── state/            editorReducer, EditorProvider, useEditor
+│   │   ├── panels/           SectionList, EntryForm, ThemePanel, ApplicationPanel
+│   │   ├── history/          revision list + restore
+│   │   ├── validation/       findings panel
+│   │   └── profile-sync/     update banner + review dialog
+│   └── rendering/
+│       ├── react-pdf/        ReactPdfAdapter, node renderers, font registration
+│       ├── PreviewPane.tsx
+│       └── useExportPdf.ts
+└── shared/
+    ├── api/                  HTTP client (base URL, auth header, error mapping)
+    ├── ui/                   generic components: Button, Dialog, TextField…
+    └── hooks/                generic hooks: useDebouncedValue, useHotkeys…
+```
+
+**Rules**
+- A feature exposes a small public surface through its `index.ts`. Other features import only from there.
+- `shared/` never imports from `features/`.
+- Components render; logic lives in hooks or in `core`. A component that grows past roughly 150 lines, or mixes data fetching with presentation, gets split.
+
+## State management
+
+There are three kinds of state, each handled by the tool that fits it:
+
+| Kind | Example | Owner |
+|---|---|---|
+| **Server state** | document list, profile, revisions | TanStack Query |
+| **Editor state** | the document being edited + undo/redo history | `useReducer` + `CommandHistory` from `core` |
+| **UI state** | which panel is open, dialog visibility | local `useState` |
+
+### Editor state
+
+```ts
+// features/editor/state (planned)
+interface EditorState {
+  history: CommandHistory;          // from core; holds past/future commands
+  document: DocumentContent;        // current content
+  savedAt: string | null;           // updatedAt of last successful save
+}
+
+type EditorAction =
+  | { type: 'execute'; command: Command }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'loaded'; document: DocumentContent; savedAt: string }
+  | { type: 'saved'; savedAt: string };
+```
+
+- The reducer delegates to `CommandHistory`, which is pure and immutable, so the reducer stays a few lines long and all undo logic is tested in `core`.
+- UI components never change the document directly. They create a command (e.g. `UpdateFieldCommand.create(document, path, value)`) and dispatch it. See [Command](../design-patterns/command.md).
+- `useEditor()` exposes `execute`, `undo`, `redo`, `canUndo`, `canRedo` and the current document.
+
+### Autosave
+
+`useAutosave` watches the editor document. 2 seconds after the last change it sends `PUT /documents/:id` with the `updatedAt` it last saw. On *409 Conflict* it stops autosaving and shows a "This CV was changed elsewhere, reload?" message, never overwriting silently.
+
+## Preview and export
+
+```mermaid
+flowchart LR
+    state[Editor document] --> deb[useDebouncedValue ~400 ms]
+    deb --> pipe["renderPipeline(content)<br/>core: placeholders → layout strategy"]
+    pipe --> tree[RenderTree]
+    tree --> adapter[ReactPdfAdapter]
+    adapter --> preview[PreviewPane]
+    adapter --> exp[useExportPdf → Blob → download]
+```
+
+- `PreviewPane` and `useExportPdf` depend on the `DocumentRenderer` interface, never on react-pdf directly. See [Adapter](../design-patterns/adapter.md).
+- Rendering is debounced, and an in-flight render is discarded if a newer one starts, so typing stays responsive.
+- Fonts are registered once at startup from files bundled with the app, so output does not depend on fonts installed on the user's machine.
+
+## Testing
+
+| What | How |
+|---|---|
+| Reducer, hooks | Vitest, with a real `CommandHistory` |
+| Components | React Testing Library: render, interact, assert on what the user sees |
+| Adapter | Vitest: given a `RenderTree`, assert on the produced element tree |
+| API calls | Mock at the HTTP-client boundary, not inside components |

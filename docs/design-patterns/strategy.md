@@ -1,0 +1,121 @@
+# Strategy
+
+> **Intent:** Define a family of algorithms, encapsulate each one, and make them **interchangeable**. Strategy lets the algorithm vary independently from the clients that use it.
+
+## Problem in this application
+
+Users choose between layouts, such as single-column and two-column with a sidebar, and can switch at any time **without re-entering or losing content** ([F5](../product/features.md#f5-templates-and-customization-)).
+
+Without Strategy, layout logic turns into `if (layout === 'two-column') … else …` branches scattered through the rendering code. Every new layout would touch all of them (the *switch statements* / *shotgun surgery* code smells).
+
+## Participants
+
+| GoF role | Our class | Responsibility |
+|---|---|---|
+| **Strategy** | `LayoutStrategy` interface | `arrange(content, theme): RenderTree` |
+| **ConcreteStrategy** | `SingleColumnLayout`, `TwoColumnLayout` (later: `CompactLayout`) | Decide where each section goes on the page |
+| **Context** | `RenderPipeline` | Looks up the strategy for `content.layout.id` in the `LayoutRegistry` and delegates to it |
+
+Shared building blocks (`SectionBlockBuilder`: how one experience entry or skill group becomes render nodes) are used by every layout. A strategy decides **placement**; it doesn't duplicate how sections are rendered.
+
+## Class diagram
+
+```mermaid
+classDiagram
+    class LayoutStrategy {
+        <<interface>>
+        +id: LayoutId
+        +displayName: string
+        +arrange(content: ResolvedContent, theme: Theme) RenderTree
+    }
+    class SingleColumnLayout {
+        +arrange(content, theme) RenderTree
+    }
+    class TwoColumnLayout {
+        -sidebarKinds: SectionKind[]
+        +arrange(content, theme) RenderTree
+    }
+    class LayoutRegistry {
+        -strategies: Map~LayoutId, LayoutStrategy~
+        +register(strategy)
+        +get(id: LayoutId) LayoutStrategy
+        +list() LayoutStrategy[]
+    }
+    class RenderPipeline {
+        <<context>>
+        -registry: LayoutRegistry
+        +render(content: DocumentContent) RenderTree
+    }
+    class SectionBlockBuilder {
+        +build(section: Section, theme) RenderNode[]
+    }
+
+    LayoutStrategy <|.. SingleColumnLayout
+    LayoutStrategy <|.. TwoColumnLayout
+    LayoutRegistry o-- LayoutStrategy
+    RenderPipeline --> LayoutRegistry
+    SingleColumnLayout ..> SectionBlockBuilder
+    TwoColumnLayout ..> SectionBlockBuilder
+```
+
+## Flow
+
+```mermaid
+flowchart LR
+    content[DocumentContent] --> resolve[resolvePlaceholders]
+    resolve --> ctx["RenderPipeline<br/>registry.get(layout.id)"]
+    ctx --> s1[SingleColumnLayout]
+    ctx --> s2[TwoColumnLayout]
+    s1 --> tree[RenderTree]
+    s2 --> tree
+    tree --> adapter["→ Adapter"]
+```
+
+## The `RenderTree`
+
+Strategies output a small, **layout-neutral** tree of nodes. It's plain data, with no PDF or React types:
+
+```ts
+type RenderNode =
+  | { type: 'row'; children: RenderNode[]; gap: SpacingToken }
+  | { type: 'column'; widthRatio?: number; children: RenderNode[] }
+  | { type: 'heading'; level: 1 | 2 | 3; text: string }
+  | { type: 'text'; text: string; tone: 'body' | 'muted' | 'accent'; bold?: boolean }
+  | { type: 'list'; items: string[] }
+  | { type: 'link'; text: string; href: string }
+  | { type: 'divider' };
+
+interface RenderTree { pageSize: 'A4'; theme: Theme; body: RenderNode[] }
+```
+
+This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what lets each side be tested and replaced independently.
+
+## Design details
+
+- **Switching layout changes data, not content.** `ChangeLayoutCommand` only replaces `content.layout.id`, so switching back and forth is lossless and undoable.
+- **No switch on layout id anywhere.** Adding a layout means one new class plus one `register` call (open/closed principle).
+- **Pure functions.** `arrange` has no side effects, so layouts are tested by comparing trees.
+- **Template = strategy + theme.** A template is just `{ layoutId, defaultTheme }`, so no extra class hierarchy is needed.
+
+## Code location and tests *(planned)*
+
+| What | Where |
+|---|---|
+| Interface, layouts, registry, pipeline | `packages/core/src/layout/` |
+| `RenderTree` types | `packages/core/src/rendering/render-tree.ts` |
+
+Tests:
+- each layout: a sample document produces the expected tree;
+- `TwoColumnLayout` puts skills and contact in the sidebar and everything else in the main column;
+- hidden sections appear in no layout;
+- the registry throws a clear error for an unknown layout id.
+
+## Trade-offs and alternatives
+
+| Alternative | Why not |
+|---|---|
+| **Conditionals in one renderer** | The code smell this pattern exists to remove. |
+| **One React component per layout**, rendering react-pdf directly | Layouts would be tied to the PDF library, and couldn't be tested without rendering a PDF. |
+| **CSS-only layouts** | The PDF library has its own layout engine; app CSS doesn't apply to it. |
+
+**Cost:** an extra intermediate representation (`RenderTree`). It pays off by decoupling layouts from the PDF library ([Adapter](adapter.md)).

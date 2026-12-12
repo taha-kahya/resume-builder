@@ -1,0 +1,165 @@
+# Data model
+
+The database schema, the JSON shape of a document's content, and the two mechanisms built on top of them: profile sync and placeholders. Schemas are defined once, as Zod schemas in `packages/core/model` *(planned)*; the Prisma schema stores them.
+
+## Database schema
+
+Relational tables for things with identity and ownership. **JSONB** for a document's content and for revision snapshots, which are always read and written whole ([ADR-0002](../decisions/0002-jsonb-document-content.md)).
+
+```mermaid
+erDiagram
+    User ||--o| Profile : has
+    Profile ||--o{ ProfileEntry : contains
+    User ||--o{ Document : owns
+    Document ||--o{ Revision : "has history"
+
+    User {
+        uuid id PK
+        string email UK
+        string passwordHash
+        datetime createdAt
+        datetime updatedAt
+    }
+    Profile {
+        uuid id PK
+        uuid userId FK,UK
+        jsonb personal "PersonalInfo"
+        int personalVersion
+        datetime updatedAt
+    }
+    ProfileEntry {
+        uuid id PK
+        uuid profileId FK
+        enum kind "EDUCATION | EXPERIENCE | PROJECT | SKILL_GROUP"
+        jsonb data "validated by kind"
+        int position "order within kind"
+        int version "increments on every edit"
+        datetime createdAt
+        datetime updatedAt
+    }
+    Document {
+        uuid id PK
+        uuid userId FK
+        string title
+        jsonb content "DocumentContent"
+        datetime createdAt
+        datetime updatedAt "optimistic locking"
+    }
+    Revision {
+        uuid id PK
+        uuid documentId FK
+        enum kind "MANUAL | AUTO"
+        string label "nullable"
+        jsonb snapshot "DocumentContent"
+        datetime createdAt
+    }
+```
+
+**Notes**
+- Profile entries are rows, not one JSON blob, because each one needs its own id and `version` for [profile sync](#profile-sync) and its own `position` for ordering.
+- An entry's `data` is JSONB checked against the Zod schema for its `kind`. This avoids four near-identical tables while staying type-safe in code.
+- Deleting a user cascades to their profile, documents and revisions. Deleting a document cascades to its revisions.
+- Indexes: `Document(userId, updatedAt desc)` for the dashboard; `Revision(documentId, createdAt desc)` for the history panel.
+
+## Document content
+
+The `content` column, and every revision `snapshot`, holds one `DocumentContent` value. It captures **everything a revision must restore**: content, section order, layout and theme.
+
+```ts
+// packages/core/model (planned). Simplified; the Zod schemas are the source of truth.
+
+interface DocumentContent {
+  schemaVersion: 1;
+  application: ApplicationContext;
+  personal: DocumentEntry<PersonalInfo>;
+  sections: Section[];                   // array order = display order
+  layout: { id: LayoutId };              // 'single-column' | 'two-column'
+  theme: Theme;
+}
+
+interface ApplicationContext {
+  company?: string;
+  role?: string;
+  notes?: string;
+}
+
+type Section =
+  | { id: string; kind: 'summary';    title: string; visible: boolean; text: string }
+  | { id: string; kind: 'education';  title: string; visible: boolean; entries: DocumentEntry<Education>[] }
+  | { id: string; kind: 'experience'; title: string; visible: boolean; entries: DocumentEntry<Experience>[] }
+  | { id: string; kind: 'projects';   title: string; visible: boolean; entries: DocumentEntry<Project>[] }
+  | { id: string; kind: 'skills';     title: string; visible: boolean; entries: DocumentEntry<SkillGroup>[] };
+
+interface DocumentEntry<T> {
+  id: string;
+  data: T;
+  source?: { profileEntryId: string; version: number };   // provenance
+  overriddenFields: (keyof T)[];                           // edited in this document
+}
+
+interface Theme {
+  fontFamily: FontId;                    // from a fixed, registered set
+  accentColor: string;                   // hex
+  baseFontSize: number;                  // pt, bounded
+  spacing: 'compact' | 'normal' | 'relaxed';
+}
+```
+
+**Design notes**
+- `Section` is a **discriminated union** on `kind`. Code that handles sections uses an exhaustive `switch`, so adding a new kind is a compile error until every case handles it.
+- Dates are stored as `YYYY-MM` strings (CVs rarely need days), with `end: 'present'` allowed for ongoing items.
+- `schemaVersion` lets `core` migrate older stored content when the shape changes.
+
+## Profile sync
+
+How a document entry is copied from the profile and later brought up to date ([F10](../product/features.md#f10-profile-based-updates-), [ADR-0003](../decisions/0003-profile-copies-with-provenance.md)).
+
+**Copying.** When an entry is added to a document from the profile, the document gets a full copy of the `data`, plus `source = { profileEntryId, version }` recording which version was copied. `overriddenFields` starts empty.
+
+**Overriding.** When the user edits a field of that entry inside the document, the field name is added to `overriddenFields`. (This is done by the edit command, so it is undone together with the edit.)
+
+**Detecting updates.** `detectProfileUpdates(document, profile)` in `core/profile-sync` returns, for each sourced entry:
+
+| Situation | Result |
+|---|---|
+| `profileEntry.version == source.version` | up to date, nothing to show |
+| `profileEntry.version > source.version` | list of changed fields, each marked *overridden* or not |
+| profile entry no longer exists | `sourceDeleted`; the entry is left alone |
+
+**Applying.** The user picks fields in the review dialog. `ApplyProfileUpdatesCommand` writes the selected values, sets `source.version` to the profile's current version, and removes applied fields from `overriddenFields`. It is one undoable command, and an automatic revision is saved before it runs.
+
+```mermaid
+stateDiagram-v2
+    [*] --> InSync: copied from profile
+    InSync --> Behind: profile entry edited
+    InSync --> Overridden: field edited in document
+    Overridden --> Behind: profile entry edited
+    Behind --> InSync: updates applied
+    Behind --> Orphaned: profile entry deleted
+    InSync --> Orphaned: profile entry deleted
+```
+
+The same mechanism applies to `personal` (versioned by `Profile.personalVersion`).
+
+## Placeholders
+
+([F4](../product/features.md#f4-application-context-))
+
+- Syntax: `{{key}}`, where `key` is `company` or `role`. Whitespace inside the braces is allowed: `{{ company }}`.
+- **Stored raw**, so the same text works for any application context. Resolved only during rendering, by `resolvePlaceholders(content)` in `core/rendering`, before the layout strategy runs.
+- Unknown keys and keys with no value are left visible in the output and reported by the placeholder validation handler. The user sees the problem rather than a silently blank space.
+
+## JSON Resume mapping
+
+([F13](../product/features.md#f13-json-resume-import--export-))
+
+| JSON Resume | Profile |
+|---|---|
+| `basics` (name, label, email, phone, url, location, profiles) | `personal` (fullName, headline, email, phone, links, location) |
+| `work[]` | `EXPERIENCE` entries |
+| `education[]` | `EDUCATION` entries |
+| `projects[]` | `PROJECT` entries |
+| `skills[]` (name, keywords) | `SKILL_GROUP` entries |
+| other sections (awards, languages…) | ignored; listed in the import preview as "not imported" |
+
+The mapping is pure functions in `core/json-resume`, validated with a Zod schema of the JSON Resume format, and tested by round-tripping.

@@ -1,0 +1,97 @@
+# Adapter
+
+> **Intent:** Convert the interface of a class into another interface clients expect. Adapter lets classes work together that couldn't otherwise because of **incompatible interfaces**.
+
+## Problem in this application
+
+Preview and export ([F6](../product/features.md#f6-live-preview-), [F7](../product/features.md#f7-pdf-export-)) are produced with `@react-pdf/renderer`. Its interface is a set of React primitives (`<Document>`, `<Page>`, `<View>`, `<Text>`), a style system and a `pdf()` function. That doesn't match our domain: we have a layout-neutral `RenderTree` ([Strategy](strategy.md)), and the rest of the app just wants to "render this tree" or "give me a PDF".
+
+If react-pdf calls were spread through the code:
+- layouts and UI would depend directly on a third-party API (a *vendor lock-in* smell);
+- replacing or upgrading the library would touch many files;
+- layout logic could only be tested by producing PDFs.
+
+## Participants
+
+| GoF role | Our class | Responsibility |
+|---|---|---|
+| **Target** | `DocumentRenderer<TView>` (in `core`) | The interface clients use: `toView(tree)`, `toPdf(tree)` |
+| **Adaptee** | `@react-pdf/renderer` | Third-party library with its own API |
+| **Adapter** | `ReactPdfAdapter` (in `web`) | Implements `DocumentRenderer` by translating render nodes into react-pdf elements and styles |
+| **Client** | `PreviewPane`, `useExportPdf` | Depend only on `DocumentRenderer` |
+
+This is an **object adapter**: it uses react-pdf by composition, not inheritance.
+
+## Class diagram
+
+```mermaid
+classDiagram
+    class DocumentRenderer~TView~ {
+        <<interface>>
+        +toView(tree: RenderTree) TView
+        +toPdf(tree: RenderTree) Promise~Blob~
+    }
+    class ReactPdfAdapter {
+        -nodeRenderers: NodeRendererMap
+        -styles: StyleFactory
+        +toView(tree) ReactElement
+        +toPdf(tree) Promise~Blob~
+        -renderNode(node: RenderNode) ReactElement
+    }
+    class ReactPdf {
+        <<adaptee, @react-pdf/renderer>>
+        Document, Page, View, Text, Link
+        StyleSheet.create()
+        Font.register()
+        pdf(element).toBlob()
+    }
+    class PreviewPane {
+        <<client>>
+    }
+    class useExportPdf {
+        <<client>>
+    }
+
+    DocumentRenderer~TView~ <|.. ReactPdfAdapter
+    ReactPdfAdapter --> ReactPdf : delegates to
+    PreviewPane --> DocumentRenderer~TView~
+    useExportPdf --> DocumentRenderer~TView~
+```
+
+## How the translation works
+
+| `RenderNode` | react-pdf |
+|---|---|
+| `row` | `<View style={{ flexDirection: 'row', gap }}>` |
+| `column` | `<View style={{ flex: widthRatio }}>` |
+| `heading` | `<Text style={styles.heading[level]}>` |
+| `text` | `<Text style={styles.text[tone]}>` |
+| `list` | `<View>` of bulleted `<Text>` rows |
+| `link` | `<Link src={href}>` |
+| `divider` | `<View style={styles.divider}>` |
+
+- Node translation uses a **lookup map** typed as `{ [K in RenderNode['type']]: (node) => ReactElement }`. TypeScript reports a missing node type as a compile error, and there's no long `switch`.
+- `Theme` → react-pdf styles happens in one `StyleFactory`, memoized per theme.
+- Font registration (`Font.register`) happens once, inside the adapter module. Nothing else in the app knows about fonts at the library level.
+
+## Code location and tests *(planned)*
+
+| What | Where |
+|---|---|
+| Target interface | `packages/core/src/rendering/document-renderer.ts` |
+| Adapter | `apps/web/src/features/rendering/react-pdf/` |
+| Clients | `apps/web/src/features/rendering/PreviewPane.tsx`, `useExportPdf.ts` |
+
+Tests:
+- each node type maps to the expected react-pdf element and style;
+- clients are tested with a **fake `DocumentRenderer`**, which proves they don't depend on react-pdf;
+- one smoke test produces a real PDF blob from a sample tree.
+
+## Trade-offs and alternatives
+
+| Alternative | Why not |
+|---|---|
+| **Use react-pdf directly in layout components** | Simple at first, but ties layouts, UI and tests to the library. |
+| **Generate HTML and print to PDF** (e.g. browser print or headless Chrome on a server) | Print output varies between browsers; a server-side browser adds heavy infrastructure. See [ADR-0004](../decisions/0004-client-side-pdf-rendering.md). |
+
+**Cost:** one more layer to maintain. It is small (about one function per node type), and it's the only place the PDF library appears.
