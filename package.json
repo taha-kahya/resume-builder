@@ -12,5 +12,8 @@
     "build": "pnpm --recursive --if-present run build",
     "test": "pnpm --recursive --if-present run test",
     "typecheck": "pnpm --recursive --if-present run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
   }
 }
