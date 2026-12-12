@@ -167,5 +167,11 @@ export default defineConfig(
     rules: { 'import-x/no-default-export': 'off' },
   },
 
+  {
+    // Jest loads its global setup through a default export.
+    files: ['apps/api/test/global-setup.ts'],
+    rules: { 'import-x/no-default-export': 'off' },
+  },
+
   prettier,
 );
