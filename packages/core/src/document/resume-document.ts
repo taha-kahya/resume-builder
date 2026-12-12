@@ -3,6 +3,12 @@ import { z } from 'zod';
 import { documentContentSchema, type DocumentContent } from '../model/document-content.ts';
 import { documentTitleSchema } from '../model/document.ts';
 import { documentIdSchema, type DocumentId } from '../model/ids.ts';
+import {
+  captureMemento,
+  mementoStateOf,
+  type DocumentMemento,
+  type MementoMetadata,
+} from './document-memento.ts';
 
 const documentRecordSchema = z.object({
   id: documentIdSchema,
@@ -15,7 +21,8 @@ export type DocumentRecord = z.infer<typeof documentRecordSchema>;
 
 /**
  * A CV document: identity, title and content. Immutable: every change returns
- * a new instance. Later the originator of mementos and a prototype for cloning.
+ * a new instance. The originator of mementos (docs/design-patterns/memento.md):
+ * the only code that can put its content into one and take it back out.
  */
 export class ResumeDocument {
   private constructor(
@@ -36,6 +43,16 @@ export class ResumeDocument {
 
   withContent(content: DocumentContent): ResumeDocument {
     return new ResumeDocument(this.id, this.title, content);
+  }
+
+  /** Saves the current content: everything a revision restores, but not the title. */
+  createMemento(metadata: MementoMetadata): DocumentMemento {
+    return captureMemento(this.content, metadata);
+  }
+
+  /** This document with the content saved in `memento`. */
+  restore(memento: DocumentMemento): ResumeDocument {
+    return this.withContent(mementoStateOf(memento));
   }
 
   rename(title: string): ResumeDocument {

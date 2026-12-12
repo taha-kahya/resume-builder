@@ -12,7 +12,7 @@ The code that stores revisions (the API and the history panel) should not depend
 
 | GoF role | Our class | Responsibility |
 |---|---|---|
-| **Originator** | `ResumeDocument` | Creates a memento of its current state (`createMemento`) and restores from one (`restore`) |
+| **Originator** | `ResumeDocument` | Creates a memento of its current content (`createMemento`) and restores from one (`restore`) |
 | **Memento** | `DocumentMemento` | Immutable snapshot. Exposes only metadata (`kind`, `label`, `createdAt`); the state itself is readable only by the originator |
 | **Caretaker** | API `RevisionsService` (persistent store) and web `RevisionHistoryPanel` (lists and selects) | Keep mementos and hand them back, without inspecting or modifying their contents |
 
@@ -22,12 +22,12 @@ The code that stores revisions (the API and the history panel) should not depend
 classDiagram
     class ResumeDocument {
         -content: DocumentContent
-        +createMemento(kind, label?) DocumentMemento
+        +createMemento(metadata) DocumentMemento
         +restore(memento: DocumentMemento) ResumeDocument
     }
     class DocumentMemento {
         +kind: MANUAL | AUTO
-        +label: string | undefined
+        +label: string | null
         +createdAt: Date
         -state: DocumentContent
         +serialize() MementoRecord
@@ -61,7 +61,7 @@ sequenceDiagram
     participant H as CommandHistory
 
     U->>O: Save version "Sent to Spotify"
-    O-->>P: createMemento(MANUAL, label)
+    O-->>P: createMemento({ kind: MANUAL, label, createdAt })
     P->>S: POST /documents/:id/revisions (serialized)
 
     U->>P: Restore that revision
@@ -73,17 +73,21 @@ sequenceDiagram
 
 ## Design details
 
-- **Encapsulation.** The snapshot lives in an ECMAScript private field (`#state`). Only `ResumeDocument`, in the same module, can read it, through an accessor that is **not exported** from `core`'s public API. Every other module sees the memento as an opaque value with metadata.
-- **Deep immutability.** The snapshot is deep-copied and frozen when it is created, so later edits can never change a saved revision.
+- **Encapsulation.** The snapshot lives in an ECMAScript private field (`#state`), which no code outside the class can read. The class's static initialization block hands out two functions, `captureMemento` and `mementoStateOf`, the only ways to create a memento and to read its state. `ResumeDocument` uses them; `core`'s public API does **not** export them. Every other module sees the memento as an opaque value with metadata (`kind`, `label`, `createdAt`).
+- **Deep immutability.** The snapshot is parsed with the document schema, which validates it and returns a deep copy, and then frozen, so later edits can never change a saved revision.
+- **What is restored.** The whole content (sections and their order, layout, theme, application context); not the title, which names the document rather than a version of it.
 - **Persistence.** Revisions must survive between sessions, so a memento can be `serialize()`d to a `MementoRecord`. The API stores the record's snapshot as JSONB and validates it against the schema, but never interprets it.
 - **Automatic mementos** are created before risky operations (restoring a revision, applying profile updates). Only the latest 20 automatic ones per document are kept; manual ones are kept until deleted.
 - **Restore is a command.** `RestoreRevisionCommand` stores the current content as `before` and the memento state as `after`, so a restore can be undone ([Command](command.md)).
 
-## Code location and tests *(planned)*
+## Code location and tests
+
+`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`; the caretakers (API and history panel) are *planned*.
 
 | What | Where |
 |---|---|
 | Originator, memento | `packages/core/src/document/` |
+| Restore command | `packages/core/src/editor/restore-revision-command.ts` |
 | Persistent caretaker | `apps/api/src/revisions/` |
 | UI caretaker | `apps/web/src/features/editor/history/` |
 

@@ -1,6 +1,7 @@
 /**
- * Freezes a value and everything inside it. Pass frozen input to code under test:
- * any mutation then throws (ES modules run in strict mode), proving the code is pure.
+ * Freezes a value and everything inside it, so any later mutation throws
+ * (ES modules run in strict mode). Used to keep mementos immutable, and in
+ * tests to prove that code under test never mutates its input.
  */
 export function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {

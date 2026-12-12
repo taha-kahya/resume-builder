@@ -1,5 +1,15 @@
 export * from './document/create-blank-entry.ts';
 export * from './document/create-document-content.ts';
+// Not captureMemento or mementoStateOf: only the originator may use them.
+export {
+  DocumentMemento,
+  mementoRecordSchema,
+  REVISION_KINDS,
+  revisionLabelSchema,
+  type MementoMetadata,
+  type MementoRecord,
+  type RevisionKind,
+} from './document/document-memento.ts';
 export * from './document/errors.ts';
 export * from './document/operations/index.ts';
 export * from './document/resume-document.ts';
@@ -8,6 +18,7 @@ export * from './editor/design-commands.ts';
 export type * from './editor/command.ts';
 export * from './editor/entry-commands.ts';
 export * from './editor/part-update-command.ts';
+export * from './editor/restore-revision-command.ts';
 export * from './editor/section-commands.ts';
 export * from './editor/set-application-context-command.ts';
 export * from './editor/update-field-command.ts';
