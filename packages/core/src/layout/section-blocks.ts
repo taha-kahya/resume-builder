@@ -44,12 +44,10 @@ const ENTRY_BLOCKS: { [K in EntrySectionKind]: (data: EntryData<K>) => (RenderNo
   skills: (data) => [text(data.name, { bold: true }), text(data.skills.join(', '))],
 };
 
-/** One section: its title, a rule, then its text or entries, each kept on one page. */
+/** One section: its title over a rule, then its text or entries, each kept on one page. */
 export function buildSectionBlock(section: Section): ColumnNode {
-  return column([heading(2, section.title), divider(), ...sectionBody(section)], {
-    gap: 'sm',
-    sectionId: section.id,
-  });
+  const title = column([heading(2, section.title), divider()], { gap: 'xs' });
+  return column([title, ...sectionBody(section)], { gap: 'md', sectionId: section.id });
 }
 
 function sectionBody(section: Section): RenderNode[] {

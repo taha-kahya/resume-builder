@@ -73,5 +73,6 @@ export type RenderNodeType = RenderNode['type'];
 export interface RenderTree {
   pageSize: 'A4';
   theme: Theme;
+  /** Top to bottom, `lg` apart, like the children of a column. */
   body: RenderNode[];
 }

@@ -43,6 +43,8 @@ function createSheet(theme: Theme, scale: number) {
       lineHeight: 1.35,
       color: INK,
       padding: PAGE_MARGIN * scale,
+      // The body's blocks (header, sections, columns) are stacked this far apart.
+      gap: SPACING_POINTS.lg * scale,
     },
     heading1: { fontSize: size * 2.2, fontWeight: 700, lineHeight: 1.15 },
     heading2: {

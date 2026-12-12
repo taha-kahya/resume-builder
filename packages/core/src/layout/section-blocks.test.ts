@@ -17,13 +17,18 @@ import { buildContactBlock, buildNameBlock, buildSectionBlock } from './section-
 const ym = (value: string) => yearMonthSchema.parse(value);
 
 describe('buildSectionBlock', () => {
-  it('builds a summary as its title, a rule and its text, linked to the section', () => {
+  it('builds a summary as its title over a rule, then its text, linked to the section', () => {
     const summary = aSummarySection({ title: 'Summary', text: 'Builds reliable systems.' });
 
     const block = buildSectionBlock(summary);
 
     expect(block).toMatchObject({ type: 'column', sectionId: summary.id });
-    expect(block.children.map((child) => child.type)).toEqual(['heading', 'divider', 'text']);
+    const [title, body] = block.children;
+    expect(title?.type === 'column' && title.children.map((child) => child.type)).toEqual([
+      'heading',
+      'divider',
+    ]);
+    expect(body?.type).toBe('text');
     expect(textsOf(block)).toEqual(['Summary', 'Builds reliable systems.']);
   });
 
@@ -41,7 +46,7 @@ describe('buildSectionBlock', () => {
     const block = buildSectionBlock(
       anEntrySection('experience', { title: 'Experience', entries: [entry] }),
     );
-    const [, , entryBlock] = block.children;
+    const [, entryBlock] = block.children;
 
     expect(entryBlock).toMatchObject({ type: 'column', keepTogether: true });
     expect(entryBlock && textsOf(entryBlock)).toEqual([
