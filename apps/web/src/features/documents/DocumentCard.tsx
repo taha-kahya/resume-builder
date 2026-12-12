@@ -1,6 +1,7 @@
 import type { DocumentSummary } from '@resume-builder/core';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { formatRelativeTime } from '../../shared/lib/format-relative-time.ts';
 import { IconButton, InlineConfirm, Tag } from '../../shared/ui/index.ts';
@@ -18,12 +19,22 @@ export function DocumentCard({ document, onDelete }: DocumentCardProps) {
 
   return (
     <li className="group flex flex-col gap-3">
-      <div className="transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none">
+      {/* The title link is the accessible one; the thumbnail repeats it for the mouse. */}
+      <Link
+        to={`/documents/${document.id}`}
+        tabIndex={-1}
+        aria-hidden
+        className="transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+      >
         <DocumentThumbnail title={title} layout={layout} />
-      </div>
+      </Link>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="truncate font-medium">{title}</h2>
+          <h2 className="truncate font-medium">
+            <Link to={`/documents/${document.id}`} className="hover:underline">
+              {title}
+            </Link>
+          </h2>
           <ApplicationTag {...application} />
           <p className="text-xs text-ink-muted">Edited {formatRelativeTime(updatedAt)}</p>
         </div>

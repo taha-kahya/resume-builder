@@ -8,6 +8,7 @@ import {
   RequireAuth,
 } from '../features/auth/index.ts';
 import { DocumentsPage, NewDocumentPage } from '../features/documents/index.ts';
+import { EditorPage } from '../features/editor/index.ts';
 import { ProfilePage } from '../features/profile/index.ts';
 import { AppShell } from './layout/AppShell.tsx';
 import { RouteErrorPage } from './RouteErrorPage.tsx';
@@ -32,6 +33,8 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
+          // The editor is full-screen, with its own top bar.
+          { path: 'documents/:id', element: <EditorPage />, errorElement: <RouteErrorPage /> },
           {
             element: <AppShell />,
             children: [

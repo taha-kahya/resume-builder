@@ -8,6 +8,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { aDocumentDetails } from '../../../test/documents.ts';
 import type { MockRoutes } from '../../../test/mock-api.ts';
 import { renderRoute } from '../../../test/render-route.tsx';
 import { logIn } from '../../../test/session.ts';
@@ -24,8 +25,9 @@ function withProfile(entries = [intern, languages], routes: MockRoutes = {}) {
     },
     'POST /documents': (body) => {
       created = body;
-      return { status: 201, body: { id: 'doc-1' } };
+      return { status: 201, body: aDocumentDetails({ id: 'doc-1' }) };
     },
+    'GET /documents/doc-1': { status: 200, body: aDocumentDetails({ id: 'doc-1' }) },
     ...routes,
   });
   return { created: () => created };
@@ -41,7 +43,7 @@ describe('new CV wizard', () => {
     expect(await screen.findByRole('heading', { name: 'Name and template' })).toBeInTheDocument();
   });
 
-  it('creates a CV from a title, a template and the chosen entries', async () => {
+  it('creates a CV from a title, a template and the chosen entries, then opens it', async () => {
     const api = withProfile();
     const router = renderRoute('/documents/new');
 
@@ -53,8 +55,8 @@ describe('new CV wizard', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: /Languages/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Create CV' }));
 
-    await screen.findByRole('heading', { name: 'Your CVs' });
-    expect(router.state.location.pathname).toBe('/documents');
+    await screen.findByRole('heading', { name: 'Backend CV' });
+    expect(router.state.location.pathname).toBe('/documents/doc-1');
     expect(api.created()).toEqual({
       title: 'Backend CV',
       layout: 'two-column',
@@ -94,7 +96,7 @@ describe('new CV wizard', () => {
     expect(screen.getByRole('link', { name: 'add entries to your profile' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Create CV' }));
 
-    await screen.findByRole('heading', { name: 'Your CVs' });
+    await screen.findByRole('heading', { name: 'Backend CV' });
     expect(api.created()).toMatchObject({ profileEntryIds: [] });
   });
 });

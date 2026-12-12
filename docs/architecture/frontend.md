@@ -57,6 +57,8 @@ Profile entry forms are **driven by a spec**, not written per kind. `features/pr
 
 ## State management
 
+Queries retry once, and only after a network or server error: a 4xx answer won't change by asking again.
+
 There are three kinds of state, each handled by the tool that fits it:
 
 | Kind | Example | Owner |
@@ -68,7 +70,7 @@ There are three kinds of state, each handled by the tool that fits it:
 ### Editor state
 
 ```ts
-// features/editor/state (planned)
+// features/editor/state/editor-reducer.ts
 interface EditorState {
   history: CommandHistory;          // from core; holds past/future commands
   document: DocumentContent;        // current content
@@ -85,7 +87,9 @@ type EditorAction =
 
 - The reducer delegates to `CommandHistory`, which is pure and immutable, so the reducer stays a few lines long and all undo logic is tested in `core`.
 - UI components never change the document directly. They create a command (e.g. `UpdateFieldCommand.create(document, { path, value })`) and dispatch it. See [Command](../design-patterns/command.md).
-- `useEditor()` exposes `execute`, `undo`, `redo`, `canUndo`, `canRedo` and the current document.
+- `EditorProvider` holds the state for one document (remounted, keyed by id, to open another). `useEditor()` exposes `execute`, `undo`, `redo`, `canUndo`, `canRedo`, their labels and the current document.
+- The loaded document is never refetched while open (`staleTime: Infinity`): the editor owns the content until it is saved.
+- The editor page is full-screen with its own top bar, so its route is outside the app shell.
 
 ### Autosave
 

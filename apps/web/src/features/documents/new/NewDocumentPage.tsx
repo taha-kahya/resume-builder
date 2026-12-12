@@ -13,8 +13,8 @@ export function NewDocumentPage() {
   const navigate = useNavigate();
 
   const create = async (values: WizardValues) => {
-    await createDocument.mutateAsync(values);
-    await navigate('/documents');
+    const document = await createDocument.mutateAsync(values);
+    await navigate(`/documents/${document.id}`);
   };
 
   return (
