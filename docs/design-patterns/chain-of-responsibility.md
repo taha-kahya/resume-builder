@@ -52,7 +52,7 @@ classDiagram
         +code: FindingCode
         +severity: error | warning
         +message: string
-        +path: FieldPath
+        +path: FieldPath | null
     }
 
     ValidationHandler <|-- SchemaHandler
@@ -79,23 +79,23 @@ flowchart LR
 ```
 
 ```ts
-// core/validation (planned)
+// packages/core/src/validation/validation-handler.ts
 abstract class ValidationHandler {
-  private next?: ValidationHandler;
+  private next: ValidationHandler | undefined;
 
   setNext(handler: ValidationHandler): ValidationHandler {
     this.next = handler;
     return handler;                      // allows a.setNext(b).setNext(c)
   }
 
-  handle(ctx: ValidationContext, findings: readonly Finding[] = []): Finding[] {
-    const collected = [...findings, ...this.check(ctx)];
-    return this.next && this.shouldContinue(collected)
-      ? this.next.handle(ctx, collected)
+  handle(context: ValidationContext, findings: readonly Finding[] = []): readonly Finding[] {
+    const collected = [...findings, ...this.check(context)];
+    return this.next !== undefined && this.shouldContinue(collected)
+      ? this.next.handle(context, collected)
       : collected;
   }
 
-  protected abstract check(ctx: ValidationContext): Finding[];
+  protected abstract check(context: ValidationContext): readonly Finding[];
   protected shouldContinue(_findings: readonly Finding[]): boolean { return true; }
 }
 ```
@@ -105,10 +105,13 @@ abstract class ValidationHandler {
 - **Collecting variant.** In the textbook form, the first handler that handles a request stops the chain. Here each handler **contributes** its findings and usually passes the request on, because users want to see every problem at once. The defining property of the pattern is kept: each handler decides whether the request continues. `SchemaHandler` stops the chain when the document's shape is invalid, so later handlers can safely assume a well-formed document.
 - **The order is part of the design.** Structural checks come first, then content checks, then cosmetic warnings. Only `buildValidationChain()` knows the order.
 - **Deterministic.** The current time is passed in through `ValidationContext.now`, never read with `new Date()` inside a handler, so date checks are testable.
-- **Findings point at fields.** `path` lets the UI jump straight to the field with the problem.
+- **Findings point at fields.** `path` is a `FieldPath` (the same type the editor's commands use), so the UI can jump straight to the field with the problem. It is `null` when no single field is at fault, such as a duplicate id.
+- **Why a schema check at all.** The editor's TypeScript types can't express lengths, formats or unique ids, so a document can break the schema while it is edited (the API would then refuse to save it). `SchemaHandler` reruns the document schema and turns each Zod issue into a finding, mapping the issue's path to the field it points into.
 - **One chain everywhere.** The editor panel, the export dialog and `GET /documents/:id/validation` all use the same chain from `core`, so they can't disagree.
 
-## Code location and tests *(planned)*
+## Code location and tests
+
+The chain base, `SchemaHandler` and `validateDocument(content, now)` are implemented; the other handlers, the API endpoint and the findings panel are *planned*.
 
 | What | Where |
 |---|---|

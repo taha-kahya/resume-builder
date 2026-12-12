@@ -24,5 +24,6 @@ export * from './model/profile.ts';
 export * from './model/text.ts';
 export * from './model/version.ts';
 export * from './rendering/index.ts';
+export * from './validation/index.ts';
 export { assertNever } from './shared/assert-never.ts';
 export type { IdGenerator } from './shared/id-generator.ts';

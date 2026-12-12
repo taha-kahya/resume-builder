@@ -1,0 +1,17 @@
+import type { DocumentContent } from '../model/document-content.ts';
+import type { Finding } from './finding.ts';
+import { SchemaHandler } from './schema-handler.ts';
+import type { ValidationHandler } from './validation-handler.ts';
+
+/**
+ * Assembles the validation chain. The order is part of the design: structure
+ * first, then content, then cosmetic warnings; only this function knows it.
+ */
+export function buildValidationChain(): ValidationHandler {
+  return new SchemaHandler();
+}
+
+/** Every problem in a document, in chain order. Used by the editor, export and the API. */
+export function validateDocument(content: DocumentContent, now: Date): readonly Finding[] {
+  return buildValidationChain().handle({ content, now });
+}
