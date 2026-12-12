@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import type { AccessTokenResponse, Credentials } from '@resume-builder/core';
+import type { AccessTokenResponse, Credentials, CurrentUser } from '@resume-builder/core';
+
+import { NotFoundError } from '../common/domain-error.ts';
 
 import type { User } from '../users/user.ts';
 import { UsersService } from '../users/users.service.ts';
@@ -34,6 +36,14 @@ export class AuthService {
       throw new InvalidCredentialsError();
     }
     return this.issueToken(user);
+  }
+
+  async currentUser(userId: string): Promise<CurrentUser> {
+    const user = await this.users.findById(userId);
+    if (user === null) {
+      throw new NotFoundError('User');
+    }
+    return { id: user.id, email: user.email };
   }
 
   private async issueToken(user: User): Promise<AccessTokenResponse> {

@@ -18,3 +18,9 @@ export type Credentials = z.infer<typeof credentialsSchema>;
 export interface AccessTokenResponse {
   accessToken: string;
 }
+
+/** The logged-in user, as returned by GET /auth/me. */
+export interface CurrentUser {
+  id: string;
+  email: string;
+}
