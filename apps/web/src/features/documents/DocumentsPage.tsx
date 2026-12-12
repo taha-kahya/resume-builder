@@ -1,14 +1,41 @@
 import { EmptyState, PageHeader } from '../../shared/ui/index.ts';
+import { DocumentCard } from './DocumentCard.tsx';
+import { useDeleteDocument, useDocuments } from './use-documents.ts';
 
-/** The dashboard. Lists the user's CVs once documents exist (Phase 3). */
+/** The dashboard: every CV of the user. */
 export function DocumentsPage() {
+  const documents = useDocuments();
+  const deleteDocument = useDeleteDocument();
+
   return (
     <>
       <PageHeader title="Your CVs" />
-      <EmptyState
-        title="No CVs yet"
-        description="Fill in your profile first; every CV you create starts from it."
-      />
+      {documents.isPending && <p className="text-ink-muted">Loading your CVs…</p>}
+      {documents.isError && (
+        <EmptyState
+          title="Couldn't load your CVs"
+          description="Check your connection and reload the page."
+        />
+      )}
+      {documents.data?.length === 0 && (
+        <EmptyState
+          title="No CVs yet"
+          description="Fill in your profile first; every CV you create starts from it."
+        />
+      )}
+      {documents.data && documents.data.length > 0 && (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-x-8 gap-y-10">
+          {documents.data.map((document) => (
+            <DocumentCard
+              key={document.id}
+              document={document}
+              onDelete={() => {
+                deleteDocument.mutate(document.id);
+              }}
+            />
+          ))}
+        </ul>
+      )}
     </>
   );
 }

@@ -79,7 +79,8 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 ```
 
 - A grid of **paper thumbnails**, with title, application tag, last-edited time and a validation badge.
-- Hovering lifts the sheet slightly and reveals *Open*, *Duplicate* and *Delete*.
+- Hovering (or keyboard focus) lifts the sheet slightly and reveals *Open*, *Duplicate* and *Delete*. On touch screens the actions are always visible.
+- Until real renders exist, the thumbnail is a stylized sheet with the title and a text outline in the document's layout.
 
 ### Editor (`/documents/:id`)
 
@@ -134,11 +135,12 @@ Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), st
 | Button | Primary (`accent` fill), secondary (border), ghost, danger. One primary button per view. |
 | TextField, TextArea, DateField | Label above, help or error text below (shared `Field` wrapper). DateField *(planned)*: the `YYYY-MM` date field has a "present" toggle. |
 | Card, Sheet | `paper` background; Sheet is the CV page with `shadow-sheet` |
-| Tag *(planned)* | Application swatch + text |
+| Tag | Application swatch + text; the swatch comes from a hash of the company name |
 | Dialog, Popover, Tooltip, Tabs, Menu *(planned)* | Radix |
 | Toast *(planned)* | Bottom-center, short, for "Saved version", "Copied", errors |
 | CommandPalette *(planned)* | cmdk, opened with `⌘K` / `Ctrl+K` |
-| EmptyState *(planned)* | Serif headline, one sentence, one action |
+| EmptyState | Serif headline, one sentence, one action |
+| IconButton, InlineConfirm | Icon-only ghost button with a label; in-place "Delete this…?" confirmation instead of a dialog |
 
 ## Accessibility
 

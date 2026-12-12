@@ -1,0 +1,23 @@
+import type { DocumentSummary } from '@resume-builder/core';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { documentsApi } from './documents-api.ts';
+
+export const documentsQueryKey = ['documents'] as const;
+
+/** The dashboard list, most recently changed first. */
+export function useDocuments() {
+  return useQuery({ queryKey: documentsQueryKey, queryFn: documentsApi.list });
+}
+
+export function useDeleteDocument() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => documentsApi.delete(id),
+    onSuccess: (_result, id) => {
+      queryClient.setQueryData<DocumentSummary[]>(documentsQueryKey, (documents) =>
+        documents?.filter((document) => document.id !== id),
+      );
+    },
+  });
+}

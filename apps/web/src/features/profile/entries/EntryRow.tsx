@@ -2,7 +2,7 @@ import type { ProfileEntry } from '@resume-builder/core';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
-import { Button } from '../../../shared/ui/index.ts';
+import { IconButton, InlineConfirm } from '../../../shared/ui/index.ts';
 import { specOf } from './entry-kinds.ts';
 
 export interface EntryRowProps {
@@ -28,20 +28,13 @@ export function EntryRow({ entry, isFirst, isLast, onEdit, onMove, onDelete }: E
         {details && <p className="truncate text-ink-muted">{details}</p>}
       </div>
       {confirming ? (
-        <div className="flex items-center gap-2">
-          <span>Delete this entry?</span>
-          <Button variant="danger" onClick={onDelete}>
-            Delete
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setConfirming(false);
-            }}
-          >
-            Keep
-          </Button>
-        </div>
+        <InlineConfirm
+          prompt="Delete this entry?"
+          onConfirm={onDelete}
+          onCancel={() => {
+            setConfirming(false);
+          }}
+        />
       ) : (
         <div className="flex items-center gap-1">
           <IconButton
@@ -76,27 +69,5 @@ export function EntryRow({ entry, isFirst, isLast, onEdit, onMove, onDelete }: E
         </div>
       )}
     </li>
-  );
-}
-
-interface IconButtonProps {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  children: React.ReactNode;
-}
-
-function IconButton({ label, onClick, disabled = false, children }: IconButtonProps) {
-  return (
-    <Button
-      variant="ghost"
-      className="px-2"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
   );
 }

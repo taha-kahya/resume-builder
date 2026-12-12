@@ -19,6 +19,13 @@
   --color-mark: #c8623e;
   --color-success: #4f7a5a;
   --color-danger: #a8402f;
+  /* Application tag swatches; a company always gets the same one. */
+  --color-swatch-1: #d9c7a7;
+  --color-swatch-2: #b9c9b5;
+  --color-swatch-3: #c9b8cf;
+  --color-swatch-4: #e2b9a6;
+  --color-swatch-5: #afc3d6;
+  --color-swatch-6: #d6cda0;
 
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
