@@ -5,3 +5,4 @@
 export * from './deep-freeze.ts';
 export * from './document-builders.ts';
 export * from './profile-builders.ts';
+export * from './render-tree.ts';
