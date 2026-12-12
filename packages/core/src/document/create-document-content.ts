@@ -9,6 +9,7 @@ import {
 } from '../model/document-content.ts';
 import { SECTION_KIND_OF_ENTRY } from '../model/entry-kinds.ts';
 import type { Profile, ProfileEntry } from '../model/profile.ts';
+import type { IdGenerator } from '../shared/id-generator.ts';
 import { DocumentError } from './errors.ts';
 
 export const DEFAULT_SECTION_TITLES: Readonly<Record<SectionKind, string>> = {
@@ -49,7 +50,7 @@ export class UnknownProfileEntryError extends DocumentError {
 export function createDocumentContent(
   profile: Profile,
   { layout, profileEntryIds, application }: DocumentContentOptions,
-  newId: () => string = () => crypto.randomUUID(),
+  newId: IdGenerator,
 ): DocumentContent {
   const selected = selectEntries(profile.entries, profileEntryIds);
   const entrySections = Object.entries(SECTION_KIND_OF_ENTRY).map(([kind, sectionKind]) => ({

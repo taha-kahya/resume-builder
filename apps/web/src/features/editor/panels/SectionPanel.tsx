@@ -56,7 +56,7 @@ export function SectionPanel({ section }: { section: Section }) {
               execute(
                 AddEntryCommand.create(document, {
                   sectionId: section.id,
-                  entry: createBlankEntry(section.kind),
+                  entry: createBlankEntry(section.kind, () => crypto.randomUUID()),
                 }),
               );
             }}

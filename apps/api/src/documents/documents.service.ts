@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 import {
   createDocumentContent,
@@ -56,7 +58,7 @@ export class DocumentsService {
 
 function buildContent(profile: Profile, options: Omit<NewDocumentRequest, 'title'>) {
   try {
-    return createDocumentContent(profile, options);
+    return createDocumentContent(profile, options, randomUUID);
   } catch (error) {
     if (error instanceof UnknownProfileEntryError) {
       throw new ValidationError([

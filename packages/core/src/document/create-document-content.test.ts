@@ -39,11 +39,15 @@ describe('createDocumentContent', () => {
   });
 
   it('copies the personal details with their source version', () => {
-    const content = createDocumentContent(profile, {
-      layout: 'two-column',
-      profileEntryIds: [],
-      application: noContext,
-    });
+    const content = createDocumentContent(
+      profile,
+      {
+        layout: 'two-column',
+        profileEntryIds: [],
+        application: noContext,
+      },
+      sequentialIds(),
+    );
 
     expect(content.personal).toEqual({
       data: profile.personal,
@@ -55,11 +59,15 @@ describe('createDocumentContent', () => {
   });
 
   it('creates a summary and every entry section, in CV order, even when empty', () => {
-    const content = createDocumentContent(profile, {
-      layout: 'single-column',
-      profileEntryIds: [],
-      application: noContext,
-    });
+    const content = createDocumentContent(
+      profile,
+      {
+        layout: 'single-column',
+        profileEntryIds: [],
+        application: noContext,
+      },
+      sequentialIds(),
+    );
 
     expect(content.sections.map((section) => [section.kind, section.title])).toEqual([
       ['summary', 'Summary'],
@@ -94,11 +102,15 @@ describe('createDocumentContent', () => {
   });
 
   it('gives every section and entry a new, unique id', () => {
-    const content = createDocumentContent(profile, {
-      layout: 'single-column',
-      profileEntryIds: [lead.id, skills.id],
-      application: noContext,
-    });
+    const content = createDocumentContent(
+      profile,
+      {
+        layout: 'single-column',
+        profileEntryIds: [lead.id, skills.id],
+        application: noContext,
+      },
+      sequentialIds(),
+    );
 
     expect(documentContentSchema.safeParse(content).success).toBe(true);
   });
@@ -106,22 +118,30 @@ describe('createDocumentContent', () => {
   it('keeps the application context', () => {
     const application = { company: 'Spotify', role: 'Backend Intern', notes: 'Remote' };
 
-    const content = createDocumentContent(profile, {
-      layout: 'single-column',
-      profileEntryIds: [],
-      application,
-    });
+    const content = createDocumentContent(
+      profile,
+      {
+        layout: 'single-column',
+        profileEntryIds: [],
+        application,
+      },
+      sequentialIds(),
+    );
 
     expect(content.application).toEqual(application);
   });
 
   it('rejects entries that are not in the profile', () => {
     const create = () =>
-      createDocumentContent(profile, {
-        layout: 'single-column',
-        profileEntryIds: ['someone-elses-entry'],
-        application: noContext,
-      });
+      createDocumentContent(
+        profile,
+        {
+          layout: 'single-column',
+          profileEntryIds: ['someone-elses-entry'],
+          application: noContext,
+        },
+        sequentialIds(),
+      );
 
     expect(create).toThrow(UnknownProfileEntryError);
   });
