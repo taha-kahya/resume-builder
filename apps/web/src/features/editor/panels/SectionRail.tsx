@@ -87,7 +87,7 @@ function RailItem({ label, selected, muted = false, onSelect }: RailItemProps) {
       aria-current={selected ? 'true' : undefined}
       onClick={onSelect}
       className={cx(
-        'min-w-0 flex-1 truncate rounded-control px-3 py-1.5 text-left transition-colors',
+        'w-full min-w-0 truncate rounded-control px-3 py-1.5 text-left transition-colors',
         selected ? 'bg-accent-soft font-medium text-accent' : 'hover:bg-ink/5',
         muted && 'text-ink-muted line-through decoration-rule',
       )}
