@@ -6,6 +6,7 @@ import {
   formatDateRange,
   isDateRangeOrdered,
   PRESENT,
+  yearMonthOf,
   yearMonthSchema,
   type DateRange,
 } from './dates.ts';
@@ -72,5 +73,12 @@ describe('formatDateRange', () => {
     [range(null, null), ''],
   ])('formats %j as %j', (value, expected) => {
     expect(formatDateRange(value)).toBe(expected);
+  });
+});
+
+describe('yearMonthOf', () => {
+  it('gives the UTC month of a moment, padded', () => {
+    expect(yearMonthOf(new Date('2026-03-31T23:30:00Z'))).toBe('2026-03');
+    expect(yearMonthOf(new Date('2026-11-01T00:00:00Z'))).toBe('2026-11');
   });
 });

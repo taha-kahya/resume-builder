@@ -27,6 +27,12 @@ export function compareYearMonth(a: YearMonth, b: YearMonth): number {
   return a.localeCompare(b);
 }
 
+/** The month a moment falls in, in UTC, so the server and tests agree. */
+export function yearMonthOf(date: Date): YearMonth {
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  return yearMonthSchema.parse(`${String(date.getUTCFullYear())}-${month}`);
+}
+
 /** False only when both ends are set and the end comes before the start. */
 export function isDateRangeOrdered({ start, end }: DateRange): boolean {
   if (start === null || end === null || end === PRESENT) {

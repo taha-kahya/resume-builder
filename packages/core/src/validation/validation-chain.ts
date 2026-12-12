@@ -1,4 +1,5 @@
 import type { DocumentContent } from '../model/document-content.ts';
+import { DateConsistencyHandler } from './date-consistency-handler.ts';
 import type { Finding } from './finding.ts';
 import { PlaceholderHandler } from './placeholder-handler.ts';
 import { RequiredFieldsHandler } from './required-fields-handler.ts';
@@ -11,7 +12,10 @@ import type { ValidationHandler } from './validation-handler.ts';
  */
 export function buildValidationChain(): ValidationHandler {
   const head = new SchemaHandler();
-  head.setNext(new RequiredFieldsHandler()).setNext(new PlaceholderHandler());
+  head
+    .setNext(new RequiredFieldsHandler())
+    .setNext(new PlaceholderHandler())
+    .setNext(new DateConsistencyHandler());
   return head;
 }
 
