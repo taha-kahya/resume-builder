@@ -42,8 +42,9 @@ erDiagram
         uuid userId FK
         string title
         jsonb content "DocumentContent"
+        int version "optimistic locking"
         datetime createdAt
-        datetime updatedAt "optimistic locking"
+        datetime updatedAt
     }
     Revision {
         uuid id PK
@@ -59,6 +60,7 @@ erDiagram
 - Profile entries are rows, not one JSON blob, because each one needs its own id and `version` for [profile sync](#profile-sync) and its own `position` for ordering.
 - An entry's `data` is JSONB checked against the Zod schema for its `kind`. This avoids four near-identical tables while staying type-safe in code.
 - Deleting a user cascades to their profile, documents and revisions. Deleting a document cascades to its revisions.
+- A document's `version` increments on every save. A save names the version it replaces and is rejected if another save came first (optimistic locking), so two tabs can't silently overwrite each other.
 - Indexes: `Document(userId, updatedAt desc)` for the dashboard; `Revision(documentId, createdAt desc)` for the history panel.
 
 ## Document content

@@ -89,7 +89,7 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 | GET | `/documents` | List (summary: id, title, application context, updatedAt, finding counts) |
 | POST | `/documents` | Create from a template + selected profile entries + optional application context |
 | GET | `/documents/:id` | Full document |
-| PUT | `/documents/:id` | Save title + content; body includes the `updatedAt` the client last saw (*409* if stale) |
+| PUT | `/documents/:id` | Save title + content; body includes the `version` the client last saw (*409* if stale) |
 | DELETE | `/documents/:id` | Delete (with its revisions) |
 | POST | `/documents/:id/duplicate` | Clone ([Prototype](../design-patterns/prototype.md)) |
 | GET | `/documents/:id/validation` | Run the validation chain ([Chain of Responsibility](../design-patterns/chain-of-responsibility.md)) |

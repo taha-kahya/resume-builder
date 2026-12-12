@@ -19,7 +19,8 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
-  profile Profile?
+  profile   Profile?
+  documents Document[]
 
   @@map("users")
 }
@@ -65,4 +66,21 @@ model ProfileEntry {
 
   @@index([profileId, kind, position])
   @@map("profile_entries")
+}
+
+model Document {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String
+  /// DocumentContent
+  content   Json
+  /// Incremented on every save; a save must name the version it replaces (optimistic locking).
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("documents")
 }

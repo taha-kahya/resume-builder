@@ -70,15 +70,15 @@ There are three kinds of state, each handled by the tool that fits it:
 interface EditorState {
   history: CommandHistory;          // from core; holds past/future commands
   document: DocumentContent;        // current content
-  savedAt: string | null;           // updatedAt of last successful save
+  version: number;                  // the server's version of the last save
 }
 
 type EditorAction =
   | { type: 'execute'; command: Command }
   | { type: 'undo' }
   | { type: 'redo' }
-  | { type: 'loaded'; document: DocumentContent; savedAt: string }
-  | { type: 'saved'; savedAt: string };
+  | { type: 'loaded'; document: DocumentContent; version: number }
+  | { type: 'saved'; version: number };
 ```
 
 - The reducer delegates to `CommandHistory`, which is pure and immutable, so the reducer stays a few lines long and all undo logic is tested in `core`.
@@ -87,7 +87,7 @@ type EditorAction =
 
 ### Autosave
 
-`useAutosave` watches the editor document. 2 seconds after the last change it sends `PUT /documents/:id` with the `updatedAt` it last saw. On *409 Conflict* it stops autosaving and shows a "This CV was changed elsewhere, reload?" message, never overwriting silently.
+`useAutosave` watches the editor document. 2 seconds after the last change it sends `PUT /documents/:id` with the `version` it last saw. On *409 Conflict* it stops autosaving and shows a "This CV was changed elsewhere, reload?" message, never overwriting silently.
 
 ## Preview and export
 
