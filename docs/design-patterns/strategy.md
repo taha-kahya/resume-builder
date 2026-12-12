@@ -76,17 +76,23 @@ flowchart LR
 Strategies output a small, **layout-neutral** tree of nodes. It's plain data, with no PDF or React types:
 
 ```ts
+// packages/core/src/rendering/render-tree.ts (simplified)
 type RenderNode =
-  | { type: 'row'; children: RenderNode[]; gap: SpacingToken }
-  | { type: 'column'; widthRatio?: number; children: RenderNode[] }
+  | { type: 'row'; children: RenderNode[]; gap: SpacingToken; justify?: 'start' | 'between' }
+  | { type: 'column'; children: RenderNode[]; gap: SpacingToken;
+      widthRatio?: number; tint?: boolean; keepTogether?: boolean; sectionId?: SectionId }
   | { type: 'heading'; level: 1 | 2 | 3; text: string }
-  | { type: 'text'; text: string; tone: 'body' | 'muted' | 'accent'; bold?: boolean }
+  | { type: 'text'; text: string; tone: 'body' | 'muted' | 'accent'; bold?: boolean; italic?: boolean }
   | { type: 'list'; items: string[] }
   | { type: 'link'; text: string; href: string }
   | { type: 'divider' };
 
 interface RenderTree { pageSize: 'A4'; theme: Theme; body: RenderNode[] }
 ```
+
+- `row` with `justify: 'between'` puts an entry's title left and its dates right.
+- `column.keepTogether` stops one entry from splitting across pages; `tint` marks a sidebar; `sectionId` lets findings point at the page.
+- Small constructors (`row`, `column`, `text`… in `rendering/nodes.ts`) return nothing for empty values, so a missing field never leaves an empty line.
 
 This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what lets each side be tested and replaced independently.
 

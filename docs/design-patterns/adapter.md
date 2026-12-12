@@ -15,7 +15,7 @@ If react-pdf calls were spread through the code:
 
 | GoF role | Our class | Responsibility |
 |---|---|---|
-| **Target** | `DocumentRenderer<TView>` (in `core`) | The interface clients use: `toView(tree)`, `toPdf(tree)` |
+| **Target** | `DocumentRenderer<TView, TFile>` (in `core`) | The interface clients use: `toView(tree)`, `toPdf(tree)`. `TFile` is generic because `core` doesn't depend on browser types such as `Blob` |
 | **Adaptee** | `@react-pdf/renderer` | Third-party library with its own API |
 | **Adapter** | `ReactPdfAdapter` (in `web`) | Implements `DocumentRenderer` by translating render nodes into react-pdf elements and styles |
 | **Client** | `PreviewPane`, `useExportPdf` | Depend only on `DocumentRenderer` |
