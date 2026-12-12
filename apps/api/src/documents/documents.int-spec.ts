@@ -118,4 +118,22 @@ describe('document endpoints (integration)', () => {
 
     expect(response.body).toMatchObject({ error: 'StaleWrite' });
   });
+
+  it('accepts exactly one of two simultaneous saves of the same version', async () => {
+    const document = await createDocument({ title: 'CV' });
+    const saveAs = (title: string) =>
+      as(api().put(`/api/documents/${document.id}`)).send({
+        title,
+        content: document.content,
+        version: 1,
+      });
+
+    const responses = await Promise.all([saveAs('Tab A'), saveAs('Tab B')]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    const stored = (await as(api().get(`/api/documents/${document.id}`)).expect(200))
+      .body as DocumentDetails;
+    const winner = responses.find((response) => response.status === 200)?.body as DocumentDetails;
+    expect(stored).toMatchObject({ title: winner.title, version: 2 });
+  });
 });
