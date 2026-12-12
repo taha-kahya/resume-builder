@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { beforeEach, describe, expect, it } from '@jest/globals';
+import { profileEntryOrderSchema } from '@resume-builder/core';
 import { anExperience, aPersonalInfo } from '@resume-builder/core/testing';
 
 import { InMemoryProfileRepository } from '../../test/fakes/in-memory-profile.repository.ts';
@@ -73,5 +74,45 @@ describe('ProfileService', () => {
     it('rejects an unknown entry', async () => {
       await expect(service.removeEntry(userId, randomUUID())).rejects.toThrow(NotFoundError);
     });
+  });
+});
+
+describe('ProfileService.reorderEntries', () => {
+  let service: ProfileService;
+
+  beforeEach(() => {
+    service = new ProfileService(new InMemoryProfileRepository());
+  });
+
+  const addExperiences = async () => [
+    await service.addEntry(userId, { kind: 'EXPERIENCE', data: anExperience() }),
+    await service.addEntry(userId, { kind: 'EXPERIENCE', data: anExperience() }),
+  ];
+
+  it('moves entries to their index in the new order', async () => {
+    const [first, second] = await addExperiences();
+
+    const reordered = await service.reorderEntries(userId, {
+      kind: 'EXPERIENCE',
+      ids: [second!.id, first!.id],
+    });
+
+    expect(reordered.map((entry) => [entry.id, entry.position])).toEqual([
+      [second!.id, 0],
+      [first!.id, 1],
+    ]);
+    expect(reordered.map((entry) => entry.version)).toEqual([1, 1]);
+  });
+
+  it.each([
+    ['an entry is missing', (ids: string[]) => ids.slice(1)],
+    ['an entry appears twice', (ids: string[]) => [ids[0]!, ids[0]!]],
+    ['an unknown id is included', (ids: string[]) => [...ids, randomUUID()]],
+  ])('rejects the order when %s', async (_, change) => {
+    const ids = (await addExperiences()).map((entry) => entry.id as string);
+
+    const order = profileEntryOrderSchema.parse({ kind: 'EXPERIENCE', ids: change(ids) });
+
+    await expect(service.reorderEntries(userId, order)).rejects.toThrow(ValidationError);
   });
 });

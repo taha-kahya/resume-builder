@@ -87,6 +87,14 @@ export class PrismaProfileRepository extends ProfileRepository {
     }
   }
 
+  async setPositions(userId: string, ids: readonly string[]): Promise<void> {
+    await this.prisma.$transaction(
+      ids.map((id, position) =>
+        this.prisma.profileEntry.update({ where: { id, profile: { userId } }, data: { position } }),
+      ),
+    );
+  }
+
   deleteEntry(userId: string, entryId: string): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const entry = await tx.profileEntry.findFirst({

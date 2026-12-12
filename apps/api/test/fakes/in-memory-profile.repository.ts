@@ -64,6 +64,15 @@ export class InMemoryProfileRepository extends ProfileRepository {
     return updated;
   }
 
+  setPositions(userId: string, ids: readonly string[]): Promise<void> {
+    const profile = this.profileOf(userId);
+    profile.entries = profile.entries.map((entry) => {
+      const position = ids.indexOf(entry.id);
+      return position === -1 ? entry : { ...entry, position };
+    });
+    return Promise.resolve();
+  }
+
   deleteEntry(userId: string, entryId: string): Promise<boolean> {
     const profile = this.profileOf(userId);
     const before = profile.entries.length;

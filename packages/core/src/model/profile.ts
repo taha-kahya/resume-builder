@@ -66,3 +66,10 @@ export type PersonalDetails = Pick<Profile, 'personal' | 'personalVersion'>;
 export interface ProfileEntryPatch {
   data: Record<string, unknown>;
 }
+
+/** Request body of PUT /profile/entries/order: every entry id of one kind, in the new order. */
+export const profileEntryOrderSchema = z.object({
+  kind: profileEntryKindSchema,
+  ids: z.array(profileEntryIdSchema),
+});
+export type ProfileEntryOrder = z.infer<typeof profileEntryOrderSchema>;

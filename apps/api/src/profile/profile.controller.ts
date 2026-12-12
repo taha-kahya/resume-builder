@@ -14,11 +14,13 @@ import {
 import {
   newProfileEntrySchema,
   personalInfoSchema,
+  profileEntryOrderSchema,
   type NewProfileEntry,
   type PersonalDetails,
   type PersonalInfo,
   type Profile,
   type ProfileEntry,
+  type ProfileEntryOrder,
   type ProfileEntryPatch,
 } from '@resume-builder/core';
 import { z } from 'zod';
@@ -54,6 +56,14 @@ export class ProfileController {
     @Body(new ZodValidationPipe(newProfileEntrySchema)) entry: NewProfileEntry,
   ): Promise<ProfileEntry> {
     return this.profile.addEntry(user.id, entry);
+  }
+
+  @Put('entries/order')
+  reorderEntries(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(profileEntryOrderSchema)) order: ProfileEntryOrder,
+  ): Promise<ProfileEntry[]> {
+    return this.profile.reorderEntries(user.id, order);
   }
 
   @Patch('entries/:id')

@@ -24,6 +24,8 @@ export abstract class ProfileRepository {
     entryId: string,
     data: ProfileEntry['data'],
   ): Promise<ProfileEntry | null>;
+  /** Sets the positions of the given entries to their index in `ids`. */
+  abstract setPositions(userId: string, ids: readonly string[]): Promise<void>;
   /** Deletes the entry and closes the gap in positions. False if not found. */
   abstract deleteEntry(userId: string, entryId: string): Promise<boolean>;
 }

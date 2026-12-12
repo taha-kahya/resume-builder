@@ -105,6 +105,19 @@ describe('profile endpoints (integration)', () => {
     expect((await getProfile()).entries).toEqual([{ ...second, position: 0 }]);
   });
 
+  it('reorders the entries of one kind', async () => {
+    const first = await addEntry({ kind: 'EXPERIENCE', data: anExperience() });
+    const second = await addEntry({ kind: 'EXPERIENCE', data: anExperience() });
+
+    await api()
+      .put('/api/profile/entries/order')
+      .set('Authorization', user.authorization)
+      .send({ kind: 'EXPERIENCE', ids: [second.id, first.id] })
+      .expect(200);
+
+    expect((await getProfile()).entries.map((entry) => entry.id)).toEqual([second.id, first.id]);
+  });
+
   it('requires a token', async () => {
     await api().get('/api/profile').expect(401);
   });

@@ -79,7 +79,7 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 | POST | `/profile/entries` | Add an entry: `{ kind, data }`, appended after the others of its kind |
 | PATCH | `/profile/entries/:id` | Edit some fields: `{ data: { …changed fields } }`. Unknown fields are rejected; `version` is bumped if anything changed |
 | DELETE | `/profile/entries/:id` | Delete an entry; later entries of its kind move up |
-| PUT | `/profile/entries/order` | Reorder entries of one kind |
+| PUT | `/profile/entries/order` | Reorder entries of one kind: `{ kind, ids }`, where `ids` lists every entry of that kind exactly once |
 | POST | `/profile/import` | Import a JSON Resume file (appends) |
 | GET | `/profile/export` | Export as JSON Resume |
 
