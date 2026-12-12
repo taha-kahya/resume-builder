@@ -1,10 +1,10 @@
 /** Holds the access token and tells subscribers when it changes (login, logout, expiry). */
 export interface TokenStore {
-  get(): string | null;
-  set(token: string): void;
-  clear(): void;
+  get: () => string | null;
+  set: (token: string) => void;
+  clear: () => void;
   /** Returns an unsubscribe function; fits React's useSyncExternalStore. */
-  subscribe(listener: () => void): () => void;
+  subscribe: (listener: () => void) => () => void;
 }
 
 export const TOKEN_STORAGE_KEY = 'resume-builder.access-token';
@@ -20,15 +20,15 @@ export function createTokenStore(storage: Storage = localStorage): TokenStore {
 
   return {
     get: () => storage.getItem(TOKEN_STORAGE_KEY),
-    set(token) {
+    set: (token) => {
       storage.setItem(TOKEN_STORAGE_KEY, token);
       notify();
     },
-    clear() {
+    clear: () => {
       storage.removeItem(TOKEN_STORAGE_KEY);
       notify();
     },
-    subscribe(listener) {
+    subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },

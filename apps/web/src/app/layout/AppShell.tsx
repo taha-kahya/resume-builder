@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 
+import { AccountMenu } from '../../features/auth/index.ts';
 import { cx } from '../../shared/ui/index.ts';
 
 const NAV_ITEMS = [
@@ -30,6 +31,7 @@ export function AppShell() {
               </NavLink>
             ))}
           </nav>
+          <AccountMenu />
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-6 py-10">

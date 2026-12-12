@@ -13,7 +13,7 @@ Structure of `apps/web` *(planned)*: routes, folder layout, how editor state wor
 | `/documents/:id` | Editor: form panel, preview pane, history and validation panels | required |
 | `/profile` | Profile editor, JSON Resume import/export | required |
 
-A `RequireAuth` route wrapper redirects to `/login` when there is no valid token. Each route has an error boundary.
+A `RequireAuth` route wrapper redirects to `/login` when there is no token, remembering the page the user wanted; after logging in, `RedirectIfAuthenticated` continues there. The session follows the token store (`useSyncExternalStore`), so when the API rejects an expired token, the HTTP client clears it and the app returns to the login page by itself. Each route has an error boundary.
 
 ## Folder structure
 
