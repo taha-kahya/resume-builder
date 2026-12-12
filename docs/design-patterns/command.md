@@ -104,7 +104,7 @@ sequenceDiagram
 
 - **Immutable and pure.** `execute` and `undo` return a new `DocumentContent` and never mutate their input. `CommandHistory` is immutable too: each operation returns a new history. This fits `useReducer` naturally and makes every command trivial to unit-test.
 - **Commands capture state when created.** `UpdateFieldCommand.create(doc, path, value)` reads the current value as `before`, so a command is a self-contained, reversible fact.
-- **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty.
+- **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty. Merging only happens between two consecutive *executes*: after an undo or redo, the next edit starts a new step, so undo never reverts more than the user expects.
 - **Bounded history.** At most 100 commands are kept; the oldest are dropped.
 - **Overrides are part of the command.** Editing a field of a sourced entry also records the field in `overriddenFields`, inside the same command. Undo therefore reverts both together (see [profile sync](../architecture/data-model.md#profile-sync)).
 - **Executing a new command clears `future`.** This is standard redo semantics.
