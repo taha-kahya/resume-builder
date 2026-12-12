@@ -88,6 +88,7 @@ type EditorAction =
 - The reducer delegates to `CommandHistory`, which is pure and immutable, so the reducer stays a few lines long and all undo logic is tested in `core`.
 - UI components never change the document directly. They create a command (e.g. `UpdateFieldCommand.create(document, { path, value })`) and dispatch it. See [Command](../design-patterns/command.md).
 - `EditorProvider` holds the state for one document (remounted, keyed by id, to open another). `useEditor()` exposes `execute`, `undo`, `redo`, `canUndo`, `canRedo`, their labels and the current document.
+- Undo and redo are buttons in the top bar (their tooltip names the edit, e.g. "Undo Edit position (⌘Z)") and shortcuts: ⌘/Ctrl+Z, ⌘/Ctrl+Shift+Z and Ctrl+Y. The shortcuts work inside text inputs too, replacing the browser's own undo, which doesn't know about commands.
 - The loaded document is never refetched while open (`staleTime: Infinity`): the editor owns the content until it is saved.
 - The editor page is full-screen with its own top bar, so its route is outside the app shell.
 - **Editor fields** bind to the document through `useDraftCommand(value, createCommand)`: `useCommandField(path)` for document fields, `useApplicationField(name)` for the application context. A valid change runs as the command (`UpdateFieldCommand`, `SetApplicationContextCommand`); an invalid one (a half-typed email) stays a local draft with its error next to the input, and is dropped if undo or redo changes the field. The document therefore never holds an invalid value, which the preview relies on.

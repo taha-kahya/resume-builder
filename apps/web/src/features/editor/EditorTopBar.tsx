@@ -3,8 +3,9 @@ import { Link } from 'react-router';
 
 import { Tag } from '../../shared/ui/index.ts';
 import { useEditor } from './state/editor-context.ts';
+import { UndoRedoButtons } from './UndoRedoButtons.tsx';
 
-/** Back to the dashboard, the title and the application; editor actions join it later. */
+/** Back to the dashboard, the title, the application and the editor actions. */
 export function EditorTopBar() {
   const { title, document } = useEditor();
   const { company, role } = document.application;
@@ -22,6 +23,9 @@ export function EditorTopBar() {
       </Link>
       <h1 className="truncate font-serif text-xl">{title}</h1>
       {application && <Tag label={application} swatchKey={company || role} />}
+      <div className="ml-auto flex items-center gap-2">
+        <UndoRedoButtons />
+      </div>
     </header>
   );
 }
