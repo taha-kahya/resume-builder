@@ -37,8 +37,8 @@ Every technology used, what it does in this project, and why it was chosen over 
 |---|---|---|
 | **Node.js** | Runtime | Same language as the frontend. |
 | **NestJS** | REST API framework | Modules, dependency injection and guards give the backend a clear, testable structure out of the box. |
-| **Passport + @nestjs/jwt** **(added)** | Authentication | The standard NestJS approach for JWT auth. See [ADR-0006](../decisions/0006-simple-jwt-auth.md). |
-| **bcrypt** **(added)** | Password hashing | Slow-by-design hashing, which is the established choice for passwords. |
+| **@nestjs/jwt** **(added)** | Authentication | Signs and verifies JWTs, the official NestJS package for it. See [ADR-0006](../decisions/0006-simple-jwt-auth.md). |
+| **bcryptjs** **(added)** | Password hashing | bcrypt: slow-by-design hashing, the established choice for passwords. The pure-JavaScript implementation needs no native build. |
 | **@nestjs/swagger** **(added)** | Generated API docs at `/api/docs` | Keeps the endpoint reference in sync with the code automatically. |
 
 ## Data

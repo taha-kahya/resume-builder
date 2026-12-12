@@ -51,10 +51,10 @@ A `ZodValidationPipe` validates request bodies with the schemas from `core`. Inv
 
 ([ADR-0006](../decisions/0006-simple-jwt-auth.md))
 
-- `POST /auth/register` hashes the password with bcrypt and creates the user and an empty profile in one transaction.
-- `POST /auth/login` checks the password and returns `{ accessToken }`, a JWT signed with `JWT_SECRET` containing `{ sub: userId }`, valid for 24 hours.
+- `POST /auth/register` hashes the password with bcrypt and creates the user and an empty profile in one transaction. Emails are stored lowercased, so they are unique regardless of case.
+- `POST /auth/login` checks the password. Both return `{ accessToken }`, a JWT signed with `JWT_SECRET` containing `{ sub: userId }`, valid for `JWT_EXPIRES_IN` (24 hours by default). Registering logs the user in directly.
 - Clients send `Authorization: Bearer <token>`. `JwtAuthGuard` is **global**; public routes opt out with `@Public()`, so a new endpoint is protected by default.
-- Login failures return the same message for "unknown email" and "wrong password".
+- Login failures return the same message for "unknown email" and "wrong password", and take the same time: an unknown email is still checked against a dummy hash.
 
 ## Authorization
 
@@ -67,7 +67,7 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 ### Auth
 | Method | Path | Description |
 |---|---|---|
-| POST | `/auth/register` | Create an account (public) |
+| POST | `/auth/register` | Create an account and get an access token (public) |
 | POST | `/auth/login` | Get an access token (public) |
 | GET | `/auth/me` | Current user |
 

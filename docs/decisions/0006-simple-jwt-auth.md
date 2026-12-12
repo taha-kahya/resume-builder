@@ -9,7 +9,7 @@ Profiles and documents belong to users, so the app needs accounts. Authenticatio
 
 ## Decision
 
-- Email and password registration; passwords hashed with **bcrypt** (cost 12).
+- Email and password registration; passwords hashed with **bcrypt** (cost 12), using `bcryptjs`, a pure-JavaScript implementation that needs no native build.
 - Login returns a **JWT access token** (`{ sub: userId }`, 24-hour expiry) signed with a secret from the environment.
 - The client stores the token in `localStorage` and sends it as `Authorization: Bearer <token>`.
 - The API's auth guard is **global**; public routes opt out explicitly with `@Public()`.
@@ -23,7 +23,7 @@ Profiles and documents belong to users, so the app needs accounts. Authenticatio
 
 ## Consequences
 
-- Little auth code, all of it standard NestJS (Passport JWT).
+- Little auth code: `@nestjs/jwt` for signing and verifying tokens, plus one small guard. Passport would add a layer of indirection without adding anything for a single strategy.
 - Protected-by-default routes mean a new endpoint can't accidentally be public.
 - A token in `localStorage` is readable by injected scripts. We reduce the risk by rendering user content only as text (never as raw HTML) and keeping a short expiry.
 - When the token expires, users simply log in again; there are no refresh tokens.

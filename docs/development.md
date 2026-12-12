@@ -34,8 +34,8 @@ The API reads `apps/api/.env` (Node's `--env-file-if-exists`). At startup, `AppC
 |---|---|---|---|
 | `DATABASE_URL` | api | PostgreSQL connection string | in use |
 | `PORT` | api | HTTP port (default `3000`) | in use |
-| `JWT_SECRET` | api | Secret for signing access tokens | *planned* |
-| `JWT_EXPIRES_IN` | api | Token lifetime (default `24h`) | *planned* |
+| `JWT_SECRET` | api | Secret for signing access tokens, at least 32 characters | in use |
+| `JWT_EXPIRES_IN` | api | Token lifetime such as `15m`, `24h` or `7d` (default `24h`) | in use |
 | `CORS_ORIGIN` | api | Allowed frontend origin | *planned* |
 | `VITE_API_URL` | web | Base URL of the API | *planned* |
 
