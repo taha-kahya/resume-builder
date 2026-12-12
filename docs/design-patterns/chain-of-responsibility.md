@@ -109,12 +109,13 @@ abstract class ValidationHandler {
 - **Only what is printed is checked.** Content handlers skip hidden sections, which can't make the CV wrong. Required fields are a full name and an email, plus the fields that identify each entry (an experience's position and company, an education's institution and degree, a project's name, a skill group's name and skills).
 - **Placeholders** are checked in every printed text. An unknown key such as `{{salary}}` and a known key whose application value is empty are both errors, because the placeholder would be printed as written. Each field gets one finding per placeholder, however often it appears there.
 - **Dates.** An end before the start is an error. A start after the current month is only a warning: it may be a job that starts soon, but is often a typo. A future end is fine (an expected graduation). The current month is taken from `now` in UTC, so the server and the browser agree.
+- **Empty sections** are a warning: a visible section with no entries, or a visible summary with no text, prints a heading over a blank space.
 - **Why a schema check at all.** The editor's TypeScript types can't express lengths, formats or unique ids, so a document can break the schema while it is edited (the API would then refuse to save it). `SchemaHandler` reruns the document schema and turns each Zod issue into a finding, mapping the issue's path to the field it points into.
 - **One chain everywhere.** The editor panel, the export dialog and `GET /documents/:id/validation` all use the same chain from `core`, so they can't disagree.
 
 ## Code location and tests
 
-The chain base, `SchemaHandler`, `RequiredFieldsHandler`, `PlaceholderHandler`, `DateConsistencyHandler` and `validateDocument(content, now)` are implemented; the other handlers, the API endpoint and the findings panel are *planned*.
+The chain, its five handlers and `validateDocument(content, now)` are implemented in `core`; the API endpoint and the findings panel are *planned*.
 
 | What | Where |
 |---|---|

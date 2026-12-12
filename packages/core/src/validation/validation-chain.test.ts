@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAX_SHORT_TEXT } from '../model/text.ts';
-import { aDocumentContent, aDocumentPersonal, aPersonalInfo } from '../testing/index.ts';
+import { PRESENT, yearMonthSchema } from '../model/dates.ts';
+import {
+  aDocumentContent,
+  aDocumentEntry,
+  aDocumentPersonal,
+  anEntrySection,
+  anExperience,
+  aPersonalInfo,
+  aSummarySection,
+} from '../testing/index.ts';
 import { validateDocument } from './validation-chain.ts';
 
 const now = new Date('2026-06-15');
+const month = (value: string) => yearMonthSchema.parse(value);
 
 describe('validateDocument', () => {
   it('finds nothing in a complete document', () => {
@@ -18,6 +28,31 @@ describe('validateDocument', () => {
 
     expect(validateDocument(content, now).map((finding) => finding.code)).toEqual([
       'missing-field',
+    ]);
+  });
+
+  it('combines the findings of every content check, in chain order', () => {
+    const content = aDocumentContent({
+      application: { company: '', role: '', notes: '' },
+      personal: aDocumentPersonal({ data: aPersonalInfo({ email: '' }) }),
+      sections: [
+        aSummarySection({ text: 'Keen on {{company}}.' }),
+        anEntrySection('experience', {
+          entries: [
+            aDocumentEntry('experience', {
+              data: anExperience({ period: { start: month('2027-01'), end: PRESENT } }),
+            }),
+          ],
+        }),
+        anEntrySection('projects', { entries: [] }),
+      ],
+    });
+
+    expect(validateDocument(content, now).map((finding) => finding.code)).toEqual([
+      'missing-field',
+      'unresolved-placeholder',
+      'future-date',
+      'empty-section',
     ]);
   });
 
