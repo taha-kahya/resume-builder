@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defaultClientConditions } from 'vite';
+import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
@@ -9,6 +9,8 @@ export default defineConfig({
     // Read workspace packages (e.g. @resume-builder/core) from their TypeScript sources.
     conditions: ['source', ...defaultClientConditions],
   },
+  // The same for code run in Node, e.g. tests in the Node environment.
+  ssr: { resolve: { conditions: ['source', ...defaultServerConditions] } },
   server: {
     // In development the API runs on :3000; proxying keeps requests same-origin (no CORS).
     proxy: { '/api': 'http://localhost:3000' },
