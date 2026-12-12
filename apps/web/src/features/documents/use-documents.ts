@@ -1,4 +1,4 @@
-import type { DocumentSummary } from '@resume-builder/core';
+import type { DocumentSummary, NewDocument } from '@resume-builder/core';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { documentsApi } from './documents-api.ts';
@@ -19,5 +19,13 @@ export function useDeleteDocument() {
         documents?.filter((document) => document.id !== id),
       );
     },
+  });
+}
+
+export function useCreateDocument() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (document: NewDocument) => documentsApi.create(document),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: documentsQueryKey }),
   });
 }

@@ -7,7 +7,7 @@ import {
   RegisterPage,
   RequireAuth,
 } from '../features/auth/index.ts';
-import { DocumentsPage } from '../features/documents/index.ts';
+import { DocumentsPage, NewDocumentPage } from '../features/documents/index.ts';
 import { ProfilePage } from '../features/profile/index.ts';
 import { AppShell } from './layout/AppShell.tsx';
 import { RouteErrorPage } from './RouteErrorPage.tsx';
@@ -37,6 +37,11 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <Navigate to="/documents" replace /> },
               { path: 'documents', element: <DocumentsPage />, errorElement: <RouteErrorPage /> },
+              {
+                path: 'documents/new',
+                element: <NewDocumentPage />,
+                errorElement: <RouteErrorPage />,
+              },
               { path: 'profile', element: <ProfilePage />, errorElement: <RouteErrorPage /> },
             ],
           },

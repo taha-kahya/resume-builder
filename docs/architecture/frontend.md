@@ -51,6 +51,8 @@ apps/web/src/
 
 Forms use React Hook Form with the **same Zod schemas as the API** (from `core`), so the browser and the server agree on what is valid. API errors with field issues are shown next to the field; others above the submit button.
 
+The **new-CV wizard** (`features/documents/new/`) is one form split into steps. `wizard-steps.ts` lists the steps and the fields each one validates before *Next*; nothing is sent until *Create CV*. All profile entries start selected, and a CV may be created with none.
+
 Profile entry forms are **driven by a spec**, not written per kind. `features/profile/entries/entry-kinds.ts` describes each kind once: its title, its fields (each with a widget: `text`, `textarea`, `lines`, `tags`, `period`), and how to summarize an entry in a list. `EntryForm` and `EntryRow` render any kind from its spec and validate with the kind's schema, so adding a kind means adding a spec, not new components.
 
 ## State management

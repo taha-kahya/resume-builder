@@ -1,4 +1,6 @@
-import { EmptyState, PageHeader } from '../../shared/ui/index.ts';
+import { Plus } from 'lucide-react';
+
+import { ButtonLink, EmptyState, PageHeader } from '../../shared/ui/index.ts';
 import { DocumentCard } from './DocumentCard.tsx';
 import { useDeleteDocument, useDocuments } from './use-documents.ts';
 
@@ -9,7 +11,15 @@ export function DocumentsPage() {
 
   return (
     <>
-      <PageHeader title="Your CVs" />
+      <PageHeader
+        title="Your CVs"
+        actions={
+          <ButtonLink to="/documents/new" variant="primary">
+            <Plus size={16} strokeWidth={1.5} aria-hidden />
+            New CV
+          </ButtonLink>
+        }
+      />
       {documents.isPending && <p className="text-ink-muted">Loading your CVs…</p>}
       {documents.isError && (
         <EmptyState

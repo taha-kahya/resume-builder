@@ -1,4 +1,6 @@
-export { Button, type ButtonProps, type ButtonVariant } from './Button.tsx';
+export { Button, type ButtonProps } from './Button.tsx';
+export { type ButtonVariant } from './button-classes.ts';
+export { ButtonLink, type ButtonLinkProps } from './ButtonLink.tsx';
 export { Card } from './Card.tsx';
 export { EmptyState, type EmptyStateProps } from './EmptyState.tsx';
 export { Field, type FieldControlProps, type FieldProps } from './Field.tsx';
