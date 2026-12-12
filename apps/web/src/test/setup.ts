@@ -4,6 +4,9 @@ import { afterEach, vi } from 'vitest';
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
+  // Absent in tests that opt into the Node environment.
+  if (typeof localStorage !== 'undefined') {
+    localStorage.clear();
+  }
   vi.unstubAllGlobals();
 });

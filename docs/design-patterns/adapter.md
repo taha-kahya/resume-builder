@@ -32,8 +32,8 @@ classDiagram
         +toPdf(tree: RenderTree) Promise~Blob~
     }
     class ReactPdfAdapter {
-        -nodeRenderers: NodeRendererMap
-        -styles: StyleFactory
+        -NODE_RENDERERS: map of node type → renderer
+        -stylesFor(theme) PdfStyles
         +toView(tree) ReactElement
         +toPdf(tree) Promise~Blob~
         -renderNode(node: RenderNode) ReactElement
@@ -62,8 +62,8 @@ classDiagram
 
 | `RenderNode` | react-pdf |
 |---|---|
-| `row` | `<View style={{ flexDirection: 'row', gap }}>` |
-| `column` | `<View style={{ flex: widthRatio }}>` |
+| `row` | `<View style={{ flexDirection: 'row', gap, justifyContent }}>` |
+| `column` | `<View wrap={!keepTogether} style={{ gap, flex: widthRatio, …tint }}>` |
 | `heading` | `<Text style={styles.heading[level]}>` |
 | `text` | `<Text style={styles.text[tone]}>` |
 | `list` | `<View>` of bulleted `<Text>` rows |
@@ -71,15 +71,15 @@ classDiagram
 | `divider` | `<View style={styles.divider}>` |
 
 - Node translation uses a **lookup map** typed as `{ [K in RenderNode['type']]: (node) => ReactElement }`. TypeScript reports a missing node type as a compile error, and there's no long `switch`.
-- `Theme` → react-pdf styles happens in one `StyleFactory`, memoized per theme.
-- Font registration (`Font.register`) happens once, inside the adapter module. Nothing else in the app knows about fonts at the library level.
+- `Theme` → react-pdf styles happens in one place (`stylesFor(theme)` in `styles.ts`), cached per theme: font family and size, accent color, and spacing tokens scaled by the theme's spacing.
+- Font registration (`Font.register`) happens once, inside the adapter module. Nothing else in the app knows about fonts at the library level. The fonts (Inter and Source Serif 4, SIL Open Font License) are bundled as full TTF files: react-pdf takes one file per weight and style, so subsetted web fonts would lose letters such as Turkish ı and ş. Hyphenation is turned off.
 
-## Code location and tests *(planned)*
+## Code location and tests
 
 | What | Where |
 |---|---|
 | Target interface | `packages/core/src/rendering/document-renderer.ts` |
-| Adapter | `apps/web/src/features/rendering/react-pdf/` |
+| Adapter | `apps/web/src/features/rendering/react-pdf/` (`ReactPdfAdapter`, `node-renderers.tsx`, `styles.ts`, `fonts.ts`) |
 | Clients | `apps/web/src/features/rendering/PreviewPane.tsx`, `useExportPdf.ts` |
 
 Tests:
