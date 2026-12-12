@@ -82,7 +82,7 @@ sequenceDiagram
 
 ## Code location and tests
 
-`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`; the caretakers (API and history panel) are *planned*.
+`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`, and the API's `RevisionsService` stores them (`/documents/:id/revisions`); the history panel is *planned*.
 
 | What | Where |
 |---|---|

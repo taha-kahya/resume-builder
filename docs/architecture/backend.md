@@ -100,8 +100,8 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 | Method | Path | Description |
 |---|---|---|
 | GET | `/documents/:id/revisions` | List (metadata only: id, kind, label, createdAt) |
-| POST | `/documents/:id/revisions` | Save a revision ([Memento](../design-patterns/memento.md)); prunes old automatic ones |
-| GET | `/documents/:id/revisions/:revisionId` | One revision including its snapshot |
+| POST | `/documents/:id/revisions` | Save a revision ([Memento](../design-patterns/memento.md)): `{ kind: MANUAL \| AUTO, label?, snapshot }`, where `snapshot` is a memento's content, validated against the document schema. The server sets `createdAt`. After an automatic one, only the newest 20 automatic revisions are kept |
+| GET | `/documents/:id/revisions/:revisionId` | One revision including its snapshot: a memento record plus its id, which the client turns back into a `DocumentMemento` |
 | DELETE | `/documents/:id/revisions/:revisionId` | Delete a revision |
 
 Restoring is done in the client with an undoable command, followed by a normal `PUT /documents/:id`, so the server needs no restore endpoint.

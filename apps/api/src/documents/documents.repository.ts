@@ -18,6 +18,7 @@ export abstract class DocumentsRepository {
   /** Most recently updated first. */
   abstract list(userId: string): Promise<DocumentSummary[]>;
   abstract find(userId: string, documentId: string): Promise<DocumentDetails | null>;
+  abstract exists(userId: string, documentId: string): Promise<boolean>;
   /** Stores a new document at version 1. */
   abstract create(userId: string, draft: DocumentDraft): Promise<DocumentDetails>;
   /**

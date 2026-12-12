@@ -4,11 +4,8 @@ export * from './document/create-document-content.ts';
 export {
   DocumentMemento,
   mementoRecordSchema,
-  REVISION_KINDS,
-  revisionLabelSchema,
   type MementoMetadata,
   type MementoRecord,
-  type RevisionKind,
 } from './document/document-memento.ts';
 export * from './document/errors.ts';
 export * from './document/operations/index.ts';
@@ -32,6 +29,7 @@ export * from './model/entry-kinds.ts';
 export * from './model/ids.ts';
 export * from './model/personal.ts';
 export * from './model/profile.ts';
+export * from './model/revision.ts';
 export * from './model/text.ts';
 export * from './model/version.ts';
 export * from './rendering/index.ts';

@@ -54,6 +54,10 @@ export class PrismaDocumentsRepository extends DocumentsRepository {
     return row === null ? null : toDetails(row);
   }
 
+  async exists(userId: string, documentId: string): Promise<boolean> {
+    return (await this.prisma.document.count({ where: { id: documentId, userId } })) > 0;
+  }
+
   async create(userId: string, { title, content }: DocumentDraft): Promise<DocumentDetails> {
     const row = await this.prisma.document.create({ data: { userId, title, content } });
     return toDetails(row);
@@ -75,8 +79,7 @@ export class PrismaDocumentsRepository extends DocumentsRepository {
       if (!isRecordNotFound(error)) {
         throw error;
       }
-      const exists = await this.prisma.document.count({ where: { id: documentId, userId } });
-      if (exists === 0) {
+      if (!(await this.exists(userId, documentId))) {
         return null;
       }
       throw new StaleWriteError();

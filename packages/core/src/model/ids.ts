@@ -19,3 +19,7 @@ export type EntryId = z.infer<typeof entryIdSchema>;
 /** Id of an entry in the user's profile, which document entries can be copied from. */
 export const profileEntryIdSchema = z.string().min(1).brand<'ProfileEntryId'>();
 export type ProfileEntryId = z.infer<typeof profileEntryIdSchema>;
+
+/** Id of a saved revision of a document. */
+export const revisionIdSchema = z.string().min(1).brand<'RevisionId'>();
+export type RevisionId = z.infer<typeof revisionIdSchema>;

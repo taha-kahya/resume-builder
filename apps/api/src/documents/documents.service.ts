@@ -38,6 +38,13 @@ export class DocumentsService {
     return orNotFound(await this.documents.find(userId, documentId));
   }
 
+  /** Throws NotFoundError unless the user has this document. */
+  async assertOwned(userId: string, documentId: string): Promise<void> {
+    if (!(await this.documents.exists(userId, documentId))) {
+      throw new NotFoundError(DOCUMENT);
+    }
+  }
+
   /** Copies the personal details and the selected profile entries into a new document. */
   async create(
     userId: string,

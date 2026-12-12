@@ -39,6 +39,10 @@ export class InMemoryDocumentsRepository extends DocumentsRepository {
     return Promise.resolve(document ? withoutOwner(document) : null);
   }
 
+  exists(userId: string, documentId: string): Promise<boolean> {
+    return Promise.resolve(this.owned(userId, documentId) !== undefined);
+  }
+
   create(userId: string, { title, content }: DocumentDraft): Promise<DocumentDetails> {
     const now = this.tick();
     const document = {

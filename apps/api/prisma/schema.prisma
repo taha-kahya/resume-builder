@@ -79,8 +79,32 @@ model Document {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revisions Revision[]
 
   @@index([userId, updatedAt(sort: Desc)])
   @@map("documents")
+}
+
+enum RevisionKind {
+  MANUAL
+  AUTO
+
+  @@map("revision_kind")
+}
+
+/// A saved version of a document: a DocumentMemento's record.
+model Revision {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  documentId String       @map("document_id") @db.Uuid
+  kind       RevisionKind
+  label      String?
+  /// DocumentContent
+  snapshot   Json
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt(sort: Desc)])
+  @@map("revisions")
 }

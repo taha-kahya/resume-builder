@@ -1,14 +1,8 @@
 import { z } from 'zod';
 
 import { documentContentSchema, type DocumentContent } from '../model/document-content.ts';
-import { shortTextSchema } from '../model/text.ts';
+import { REVISION_KINDS, revisionLabelSchema, type RevisionKind } from '../model/revision.ts';
 import { deepFreeze } from '../shared/deep-freeze.ts';
-
-/** A version the user saved, or one saved automatically before a risky operation. */
-export const REVISION_KINDS = ['MANUAL', 'AUTO'] as const;
-export type RevisionKind = (typeof REVISION_KINDS)[number];
-
-export const revisionLabelSchema = shortTextSchema.trim().min(1, 'must not be empty');
 
 /** A memento in storage: its metadata and the snapshot, as JSON. */
 export const mementoRecordSchema = z.object({

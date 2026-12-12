@@ -15,5 +15,6 @@ import { PrismaDocumentsRepository } from './prisma-documents.repository.ts';
     { provide: Clock, useClass: SystemClock },
     { provide: DocumentsRepository, useClass: PrismaDocumentsRepository },
   ],
+  exports: [DocumentsService],
 })
 export class DocumentsModule {}
