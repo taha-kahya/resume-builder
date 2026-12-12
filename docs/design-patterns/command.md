@@ -13,7 +13,7 @@ Snapshotting the whole document on every keystroke would also work, but it makes
 | GoF role | Our class | Responsibility |
 |---|---|---|
 | **Command** | `Command` interface | `execute(doc)`, `undo(doc)`, optional `mergeWith(next)` |
-| **ConcreteCommand** | `UpdateFieldCommand`, `AddEntryCommand`, `RemoveEntryCommand`, `MoveSectionCommand`, `SetSectionVisibilityCommand`, `ChangeLayoutCommand`, `UpdateThemeCommand`, `SetApplicationContextCommand`, `ApplyProfileUpdatesCommand`, `RestoreRevisionCommand` | Each holds exactly the data needed to apply and reverse one change |
+| **ConcreteCommand** | `UpdateFieldCommand`, `AddEntryCommand`, `RemoveEntryCommand`, `MoveSectionCommand`, `SetSectionVisibilityCommand`, `SetLayoutCommand`, `UpdateThemeCommand`, `SetApplicationContextCommand`, `ApplyProfileUpdatesCommand`, `RestoreRevisionCommand` | Each holds exactly the data needed to apply and reverse one change |
 | **Receiver** | `DocumentContent` + pure operations in `core/document/operations` (`setField`, `insertEntry`, `moveSection`…) | The actual data changes; commands call these instead of manipulating JSON themselves |
 | **Invoker** | `CommandHistory` | Executes commands and keeps the undo (`past`) and redo (`future`) stacks |
 | **Client** | Editor UI components | Create commands from user actions and dispatch them to the reducer |
@@ -51,9 +51,24 @@ classDiagram
         -fromIndex: number
         -toIndex: number
     }
-    class ChangeLayoutCommand {
+    class SetLayoutCommand {
         -before: LayoutId
         -after: LayoutId
+    }
+    class PartUpdateCommand~K~ {
+        <<abstract>>
+        -part: K
+        #change: before, after, fields, at
+        +execute(doc) DocumentContent
+        +undo(doc) DocumentContent
+        +mergeWith(next) Command | undefined
+        #withChange(change)* PartUpdateCommand
+    }
+    class UpdateThemeCommand {
+        +create(doc, update)$ UpdateThemeCommand
+    }
+    class SetApplicationContextCommand {
+        +create(doc, update)$ SetApplicationContextCommand
     }
     class RestoreRevisionCommand {
         -before: DocumentContent
@@ -68,7 +83,10 @@ classDiagram
 
     Command <|.. UpdateFieldCommand
     Command <|.. MoveSectionCommand
-    Command <|.. ChangeLayoutCommand
+    Command <|.. SetLayoutCommand
+    Command <|.. PartUpdateCommand
+    PartUpdateCommand <|-- UpdateThemeCommand
+    PartUpdateCommand <|-- SetApplicationContextCommand
     Command <|.. RestoreRevisionCommand
     CommandHistory o-- Command : past / future
     UpdateFieldCommand ..> DocumentOperations
@@ -107,12 +125,12 @@ sequenceDiagram
 - **Validated on creation.** `create` checks the new value against the schemas and throws `InvalidEditError` (with the problems in words for the user) before anything runs, so an invalid edit never enters the history.
 - **One command for all text edits.** A `FieldPath` addresses a personal detail, a section's title or summary text, or an entry field, so `UpdateFieldCommand` handles all of them, and typing merges the same way everywhere.
 - **Invalid edits fail fast.** The receiver operations validate every change against the schema and throw `InvalidEditError`; `CommandHistory` is then left unchanged.
-- **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty. `SetApplicationContextCommand` merges the same way when the same application field is typed in. Merging only happens between two consecutive *executes*: after an undo or redo, the next edit starts a new step, so undo never reverts more than the user expects.
+- **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty. `SetApplicationContextCommand` and `UpdateThemeCommand` merge the same way when the same fields change again (typing a company name, dragging the color picker). Both extend the abstract `PartUpdateCommand`, which implements execute, undo and merging once for "some fields of one part of the document"; each subclass only validates its part, names the edit and rebuilds itself when merged (`withChange`), a small Template Method. Merging only happens between two consecutive *executes*: after an undo or redo, the next edit starts a new step, so undo never reverts more than the user expects.
 - **Bounded history.** At most 100 commands are kept; the oldest are dropped.
 - **Overrides are part of the command.** Editing a field of a sourced entry also records the field in `overriddenFields`, inside the same command. Undo therefore reverts both together (see [profile sync](../architecture/data-model.md#profile-sync)).
 - **Executing a new command clears `future`.** This is standard redo semantics.
 
-## Code location and tests *(planned)*
+## Code location and tests
 
 | What | Where |
 |---|---|
