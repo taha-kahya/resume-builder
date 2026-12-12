@@ -72,6 +72,8 @@ export default defineConfig(
       eqeqeq: ['error', 'always'],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      // Numbers stringify predictably; needed for paths like `links.${index}.url`.
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-unused-vars': [
         'error',
