@@ -36,7 +36,7 @@ resume-builder/
 ├── packages/
 │   └── core/                @resume-builder/core: shared, framework-free domain
 ├── docs/
-├── docker-compose.yml       PostgreSQL for local development
+├── compose.yaml             PostgreSQL for local development
 ├── pnpm-workspace.yaml
 └── package.json             workspace-wide scripts (lint, test, typecheck)
 ```
