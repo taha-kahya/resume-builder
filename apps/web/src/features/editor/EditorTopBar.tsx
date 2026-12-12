@@ -36,7 +36,7 @@ export function EditorTopBar({ autosave, onShowFindings }: EditorTopBarProps) {
         <UndoRedoButtons />
         <SaveStatusIndicator {...autosave} />
         <FindingsButton onClick={onShowFindings} />
-        <ExportButton />
+        <ExportButton onShowFindings={onShowFindings} />
       </div>
     </header>
   );

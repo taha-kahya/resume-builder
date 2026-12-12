@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { RenderTree } from '@resume-builder/core';
 import {
@@ -39,9 +39,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function openEditor() {
+async function openEditor(details = document) {
   const rendering = fakeRenderingServices();
-  logIn({ 'GET /documents/doc-1': { status: 200, body: document } });
+  logIn({ 'GET /documents/doc-1': { status: 200, body: details } });
   renderRoute('/documents/doc-1', rendering.services);
   await screen.findByLabelText('Full name');
   return rendering;
@@ -82,5 +82,40 @@ describe('PDF export', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Export PDF' }));
     expect(downloads).toHaveLength(1);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  describe('with validation errors', () => {
+    const withoutEmail = aDocumentDetails({
+      title: 'Backend CV',
+      content: aDocumentContent({
+        personal: aDocumentPersonal({ data: aPersonalInfo({ fullName: 'Ada', email: '' }) }),
+      }),
+    });
+
+    it('asks first, and exports anyway when told to', async () => {
+      await openEditor(withoutEmail);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Export PDF' }));
+
+      const question = screen.getByRole('group', { name: 'Export with errors?' });
+      expect(question).toHaveTextContent('This CV has 1 error.');
+      expect(downloads).toEqual([]);
+
+      await userEvent.click(within(question).getByRole('button', { name: 'Export anyway' }));
+
+      expect(downloads).toHaveLength(1);
+      expect(question).not.toBeInTheDocument();
+    });
+
+    it('opens the findings instead, to review them', async () => {
+      await openEditor(withoutEmail);
+
+      await userEvent.click(screen.getByRole('button', { name: 'Export PDF' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+
+      expect(screen.getByRole('heading', { name: 'Checks' })).toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: 'Export with errors?' })).not.toBeInTheDocument();
+      expect(downloads).toEqual([]);
+    });
   });
 });

@@ -136,6 +136,7 @@ flowchart LR
 - Rendering is debounced (`PREVIEW_DELAY_MS`, 400 ms), and a render that finishes after a newer one started is thrown away, so typing stays responsive. While a render is pending the toolbar says "Updating…"; if one fails, the last good preview stays and the toolbar says so.
 - Pages are drawn off-screen and then copied, and the previous pages stay until the new PDF is open, so the preview never flashes blank.
 - **Export** (`useExportPdf`) renders the document as it is at the click, not the debounced preview, and downloads it named after the CV's title (`toFileName` replaces characters file systems reject). Preview and export share `useRenderPdf`, so they cannot drift apart. The text in the PDF is real text, so applicant tracking systems can read it.
+- **Checks before export.** With validation errors, *Export PDF* first asks: *Review* opens the findings panel, *Export anyway* downloads. Warnings alone don't interrupt.
 - Fonts are registered once from files bundled with the app, so output does not depend on fonts installed on the user's machine.
 
 ## Testing
