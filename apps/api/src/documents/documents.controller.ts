@@ -17,6 +17,7 @@ import {
   type DocumentSummary,
   type NewDocumentRequest,
   type SaveDocument,
+  type ValidationReport,
 } from '@resume-builder/core';
 
 import type { AuthenticatedUser } from '../auth/authenticated-user.ts';
@@ -56,6 +57,14 @@ export class DocumentsController {
     @Body(new ZodValidationPipe(saveDocumentSchema)) save: SaveDocument,
   ): Promise<DocumentDetails> {
     return this.documents.save(user.id, documentId, save);
+  }
+
+  @Get(':id/validation')
+  validate(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) documentId: string,
+  ): Promise<ValidationReport> {
+    return this.documents.validate(user.id, documentId);
   }
 
   @Delete(':id')

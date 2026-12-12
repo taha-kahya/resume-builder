@@ -115,7 +115,7 @@ abstract class ValidationHandler {
 
 ## Code location and tests
 
-The chain, its five handlers and `validateDocument(content, now)` are implemented in `core`; the API endpoint and the findings panel are *planned*.
+The chain, its five handlers and `validateDocument(content, now)` are implemented in `core`, and the API serves them at `GET /documents/:id/validation`; the findings panel is *planned*.
 
 | What | Where |
 |---|---|

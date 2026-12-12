@@ -22,3 +22,8 @@ export interface Finding {
   /** The field to jump to, or null when no single field is at fault. */
   readonly path: FieldPath | null;
 }
+
+/** GET /documents/:id/validation: every finding, in chain order. */
+export interface ValidationReport {
+  readonly findings: readonly Finding[];
+}

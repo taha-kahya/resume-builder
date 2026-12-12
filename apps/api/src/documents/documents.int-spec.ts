@@ -2,7 +2,12 @@ import type { Server } from 'node:http';
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import type { INestApplication } from '@nestjs/common';
-import type { DocumentDetails, DocumentSummary, ProfileEntry } from '@resume-builder/core';
+import type {
+  DocumentDetails,
+  DocumentSummary,
+  ProfileEntry,
+  ValidationReport,
+} from '@resume-builder/core';
 import { anExperience } from '@resume-builder/core/testing';
 import request from 'supertest';
 
@@ -135,5 +140,24 @@ describe('document endpoints (integration)', () => {
       .body as DocumentDetails;
     const winner = responses.find((response) => response.status === 200)?.body as DocumentDetails;
     expect(stored).toMatchObject({ title: winner.title, version: 2 });
+  });
+
+  it('validates a stored document with the chain from core', async () => {
+    const document = await createDocument({
+      title: 'CV',
+      application: { company: '', role: '', notes: '' },
+    });
+
+    const report = (await as(api().get(`/api/documents/${document.id}/validation`)).expect(200))
+      .body as ValidationReport;
+
+    // A new user has no name yet, and a new document has empty sections.
+    expect(report.findings).toContainEqual(
+      expect.objectContaining({
+        code: 'missing-field',
+        path: { scope: 'personal', field: 'fullName' },
+      }),
+    );
+    expect(report.findings).toContainEqual(expect.objectContaining({ code: 'empty-section' }));
   });
 });

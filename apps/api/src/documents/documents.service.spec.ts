@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
-import { newDocumentSchema, type NewDocument } from '@resume-builder/core';
+import {
+  newDocumentSchema,
+  PRESENT,
+  yearMonthSchema,
+  type NewDocument,
+} from '@resume-builder/core';
 import { anExperience, aPersonalInfo } from '@resume-builder/core/testing';
 
+import { FixedClock } from '../../test/fakes/fixed-clock.ts';
 import { InMemoryDocumentsRepository } from '../../test/fakes/in-memory-documents.repository.ts';
 import { InMemoryProfileRepository } from '../../test/fakes/in-memory-profile.repository.ts';
 import { NotFoundError } from '../common/domain-error.ts';
@@ -12,6 +18,7 @@ import { StaleWriteError } from './stale-write.error.ts';
 
 const userId = 'user-1';
 const otherUserId = 'user-2';
+const month = (value: string) => yearMonthSchema.parse(value);
 
 describe('DocumentsService', () => {
   let profile: ProfileService;
@@ -19,7 +26,11 @@ describe('DocumentsService', () => {
 
   beforeEach(() => {
     profile = new ProfileService(new InMemoryProfileRepository());
-    service = new DocumentsService(new InMemoryDocumentsRepository(), profile);
+    service = new DocumentsService(
+      new InMemoryDocumentsRepository(),
+      profile,
+      new FixedClock(new Date('2026-06-15T12:00:00Z')),
+    );
   });
 
   const create = (request: NewDocument, owner = userId) =>
@@ -97,6 +108,40 @@ describe('DocumentsService', () => {
 
     expect(list.map((summary) => summary.title)).toEqual(['Older', 'Newer']);
     expect(list[0]?.application).toEqual({ company: 'Acme', role: 'Intern' });
+  });
+
+  describe('validate', () => {
+    it('runs the validation chain on the stored document', async () => {
+      await profile.updatePersonal(userId, aPersonalInfo({ email: '' }));
+      const document = await create({ title: 'CV' });
+
+      const { findings } = await service.validate(userId, document.id);
+
+      expect(findings).toContainEqual(
+        expect.objectContaining({
+          code: 'missing-field',
+          path: { scope: 'personal', field: 'email' },
+        }),
+      );
+    });
+
+    it('uses the clock for date checks', async () => {
+      const entry = await profile.addEntry(userId, {
+        kind: 'EXPERIENCE',
+        data: anExperience({ period: { start: month('2026-07'), end: PRESENT } }),
+      });
+      const document = await create({ title: 'CV', profileEntryIds: [entry.id] });
+
+      const { findings } = await service.validate(userId, document.id);
+
+      expect(findings.map((finding) => finding.code)).toContain('future-date');
+    });
+
+    it("treats another user's document as missing", async () => {
+      const document = await create({ title: 'CV' }, otherUserId);
+
+      await expect(service.validate(userId, document.id)).rejects.toThrow(NotFoundError);
+    });
   });
 
   it('deletes a document', async () => {

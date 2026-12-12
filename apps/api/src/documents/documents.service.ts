@@ -4,13 +4,16 @@ import { Injectable } from '@nestjs/common';
 import {
   createDocumentContent,
   UnknownProfileEntryError,
+  validateDocument,
   type DocumentDetails,
   type DocumentSummary,
   type NewDocumentRequest,
   type Profile,
   type SaveDocument,
+  type ValidationReport,
 } from '@resume-builder/core';
 
+import { Clock } from '../common/clock.ts';
 import { NotFoundError } from '../common/domain-error.ts';
 import { ValidationError } from '../common/validation.error.ts';
 import { ProfileService } from '../profile/profile.service.ts';
@@ -24,6 +27,7 @@ export class DocumentsService {
   constructor(
     private readonly documents: DocumentsRepository,
     private readonly profile: ProfileService,
+    private readonly clock: Clock,
   ) {}
 
   list(userId: string): Promise<DocumentSummary[]> {
@@ -47,6 +51,12 @@ export class DocumentsService {
   /** Throws StaleWriteError if `save.version` is not the stored version. */
   async save(userId: string, documentId: string, save: SaveDocument): Promise<DocumentDetails> {
     return orNotFound(await this.documents.save(userId, documentId, save));
+  }
+
+  /** Runs the validation chain from core on the stored document. */
+  async validate(userId: string, documentId: string): Promise<ValidationReport> {
+    const { content } = await this.get(userId, documentId);
+    return { findings: validateDocument(content, this.clock.now()) };
   }
 
   async delete(userId: string, documentId: string): Promise<void> {
