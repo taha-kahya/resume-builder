@@ -109,6 +109,15 @@ export default defineConfig(
   },
   {
     files: ['apps/api/**'],
+    languageOptions: {
+      globals: globals.node,
+      parserOptions: {
+        // NestJS injects dependencies using decorator metadata. These options stop
+        // consistent-type-imports from turning injected classes into type-only imports.
+        emitDecoratorMetadata: true,
+        experimentalDecorators: true,
+      },
+    },
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
@@ -119,6 +128,8 @@ export default defineConfig(
           ],
         },
       ],
+      // NestJS modules are empty classes configured entirely by their decorator.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
     },
   },
 
