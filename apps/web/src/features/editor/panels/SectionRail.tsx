@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { cx, IconButton } from '../../../shared/ui/index.ts';
 import { useEditor } from '../state/editor-context.ts';
 import type { EditorSelection } from './selection.ts';
+import { SortableSectionList } from './SortableSectionList.tsx';
 
 export interface SectionRailProps {
   selection: EditorSelection;
@@ -42,9 +43,9 @@ export function SectionRail({ selection, onSelect }: SectionRailProps) {
         }}
       />
       <div className="my-2 h-px bg-rule" />
-      <ul className="flex flex-col gap-1">
-        {document.sections.map((section) => (
-          <li key={section.id} className="flex items-center gap-1">
+      <SortableSectionList
+        renderSection={(section) => (
+          <>
             <RailItem
               label={section.title || 'Untitled section'}
               muted={!section.visible}
@@ -65,9 +66,9 @@ export function SectionRail({ selection, onSelect }: SectionRailProps) {
                 <EyeOff size={16} strokeWidth={1.5} aria-hidden />
               )}
             </IconButton>
-          </li>
-        ))}
-      </ul>
+          </>
+        )}
+      />
     </nav>
   );
 }
