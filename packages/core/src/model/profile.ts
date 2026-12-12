@@ -3,9 +3,7 @@ import { z } from 'zod';
 import { educationSchema, experienceSchema, projectSchema, skillGroupSchema } from './entries.ts';
 import { profileEntryIdSchema } from './ids.ts';
 import { personalInfoSchema } from './personal.ts';
-
-/** Incremented on every edit; documents compare it to detect profile updates. */
-const versionSchema = z.number().int().min(1);
+import { versionSchema } from './version.ts';
 
 const entryMeta = {
   id: profileEntryIdSchema,

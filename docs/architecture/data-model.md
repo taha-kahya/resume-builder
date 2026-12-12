@@ -1,6 +1,6 @@
 # Data model
 
-The database schema, the JSON shape of a document's content, and the two mechanisms built on top of them: profile sync and placeholders. Schemas are defined once, as Zod schemas in `packages/core/model` *(planned)*; the Prisma schema stores them.
+The database schema, the JSON shape of a document's content, and the two mechanisms built on top of them: profile sync and placeholders. Schemas are defined once, as Zod schemas in `packages/core/src/model`; the Prisma schema stores them.
 
 ## Database schema
 
@@ -66,48 +66,57 @@ erDiagram
 The `content` column, and every revision `snapshot`, holds one `DocumentContent` value. It captures **everything a revision must restore**: content, section order, layout and theme.
 
 ```ts
-// packages/core/model (planned). Simplified; the Zod schemas are the source of truth.
+// packages/core/src/model/document-content.ts. Simplified; the Zod schemas are the source of truth.
 
 interface DocumentContent {
   schemaVersion: 1;
   application: ApplicationContext;
-  personal: DocumentEntry<PersonalInfo>;
+  personal: DocumentPersonal;
   sections: Section[];                   // array order = display order
   layout: { id: LayoutId };              // 'single-column' | 'two-column'
   theme: Theme;
 }
 
-interface ApplicationContext {
-  company?: string;
-  role?: string;
-  notes?: string;
+interface ApplicationContext {           // empty strings when not set
+  company: string;
+  role: string;
+  notes: string;
 }
 
 type Section =
-  | { id: string; kind: 'summary';    title: string; visible: boolean; text: string }
-  | { id: string; kind: 'education';  title: string; visible: boolean; entries: DocumentEntry<Education>[] }
-  | { id: string; kind: 'experience'; title: string; visible: boolean; entries: DocumentEntry<Experience>[] }
-  | { id: string; kind: 'projects';   title: string; visible: boolean; entries: DocumentEntry<Project>[] }
-  | { id: string; kind: 'skills';     title: string; visible: boolean; entries: DocumentEntry<SkillGroup>[] };
+  | { id: SectionId; kind: 'summary';    title: string; visible: boolean; text: string }
+  | { id: SectionId; kind: 'education';  title: string; visible: boolean; entries: DocumentEntry<Education>[] }
+  | { id: SectionId; kind: 'experience'; title: string; visible: boolean; entries: DocumentEntry<Experience>[] }
+  | { id: SectionId; kind: 'projects';   title: string; visible: boolean; entries: DocumentEntry<Project>[] }
+  | { id: SectionId; kind: 'skills';     title: string; visible: boolean; entries: DocumentEntry<SkillGroup>[] };
 
 interface DocumentEntry<T> {
-  id: string;
+  id: EntryId;
   data: T;
-  source?: { profileEntryId: string; version: number };   // provenance
-  overriddenFields: (keyof T)[];                           // edited in this document
+  source: { profileEntryId: ProfileEntryId; version: number } | null;   // provenance
+  overriddenFields: (keyof T)[];                                       // edited in this document
+}
+
+interface DocumentPersonal {
+  data: PersonalInfo;
+  source: { version: number } | null;    // the profile's personalVersion when copied
+  overriddenFields: (keyof PersonalInfo)[];
 }
 
 interface Theme {
   fontFamily: FontId;                    // from a fixed, registered set
   accentColor: string;                   // hex
-  baseFontSize: number;                  // pt, bounded
+  baseFontSize: number;                  // 9–12 pt, in half points
   spacing: 'compact' | 'normal' | 'relaxed';
 }
 ```
 
 **Design notes**
 - `Section` is a **discriminated union** on `kind`. Code that handles sections uses an exhaustive `switch`, so adding a new kind is a compile error until every case handles it.
-- Dates are stored as `YYYY-MM` strings (CVs rarely need days), with `end: 'present'` allowed for ongoing items.
+- Ids and dates are **branded** strings (`SectionId`, `EntryId`, `YearMonth`…), so they can't be mixed up at compile time.
+- Dates are stored as `YYYY-MM` strings (CVs rarely need days), in a `period: { start, end }` with `end: 'present'` allowed for ongoing items. Either end may be `null` while the user is editing.
+- Text fields may be empty: missing required values are reported by [validation](../design-patterns/chain-of-responsibility.md), not rejected by the schema, so a half-finished CV can still be saved. Lengths are bounded.
+- Section and entry ids must be unique within a document.
 - `schemaVersion` lets `core` migrate older stored content when the shape changes.
 
 ## Profile sync
