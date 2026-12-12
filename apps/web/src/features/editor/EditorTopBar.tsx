@@ -2,11 +2,13 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Tag } from '../../shared/ui/index.ts';
+import { SaveStatusIndicator } from './save/SaveStatusIndicator.tsx';
+import type { Autosave } from './save/use-autosave.ts';
 import { useEditor } from './state/editor-context.ts';
 import { UndoRedoButtons } from './UndoRedoButtons.tsx';
 
 /** Back to the dashboard, the title, the application and the editor actions. */
-export function EditorTopBar() {
+export function EditorTopBar({ autosave }: { autosave: Autosave }) {
   const { title, document } = useEditor();
   const { company, role } = document.application;
   const application = [company, role].filter(Boolean).join(' · ');
@@ -23,8 +25,9 @@ export function EditorTopBar() {
       </Link>
       <h1 className="truncate font-serif text-xl">{title}</h1>
       {application && <Tag label={application} swatchKey={company || role} />}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-4">
         <UndoRedoButtons />
+        <SaveStatusIndicator {...autosave} />
       </div>
     </header>
   );

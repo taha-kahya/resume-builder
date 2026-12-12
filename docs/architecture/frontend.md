@@ -97,7 +97,15 @@ type EditorAction =
 
 ### Autosave
 
-`useAutosave` watches the editor document. 2 seconds after the last change it sends `PUT /documents/:id` with the `version` it last saw. On *409 Conflict* it stops autosaving and shows a "This CV was changed elsewhere, reload?" message, never overwriting silently.
+`useAutosave` (`features/editor/save/`) watches the editor document. 2 seconds after the last change it sends `PUT /documents/:id` with the `version` it last saved, then records the new version. Edits made during a save are sent by the next one, and an undo back to the saved content sends nothing.
+
+| Status (top bar) | Meaning |
+|---|---|
+| Saved / Unsaved changes / Saving… | the normal cycle |
+| Not saved + *Retry* | the save failed (e.g. offline); it is retried every 10 s or on *Retry* |
+| Not saved + banner | *409 Conflict*: another tab or device saved first. Autosave stops for good and a banner offers *Reload*; nothing is ever overwritten silently |
+
+Pending changes are saved when the editor closes, and closing the tab with unsaved changes asks for confirmation.
 
 ## Preview and export
 
