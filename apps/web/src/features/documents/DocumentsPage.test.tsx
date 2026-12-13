@@ -68,4 +68,32 @@ describe('documents dashboard', () => {
     expect(await screen.findByRole('heading', { name: 'No CVs yet' })).toBeInTheDocument();
     expect(deleted).toBe(true);
   });
+
+  it('duplicates a CV and shows the copy', async () => {
+    let documents = [summary({})];
+    logIn({
+      'GET /documents': () => ({ status: 200, body: documents }),
+      'POST /documents/doc-1/duplicate': () => {
+        documents = [summary({ id: 'doc-2', title: 'Copy of Backend CV' }), ...documents];
+        return { status: 201, body: {} };
+      },
+    });
+    renderRoute('/documents');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Duplicate Backend CV' }));
+
+    expect(await screen.findByRole('link', { name: 'Copy of Backend CV' })).toBeInTheDocument();
+  });
+
+  it('says so when duplicating fails', async () => {
+    logIn({
+      'GET /documents': { status: 200, body: [summary({})] },
+      'POST /documents/doc-1/duplicate': { status: 500 },
+    });
+    renderRoute('/documents');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Duplicate Backend CV' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't duplicate the CV");
+  });
 });

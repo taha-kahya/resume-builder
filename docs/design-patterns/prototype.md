@@ -86,7 +86,7 @@ Ids are reassigned by `withNewIds(content, newId)`, the one place that knows whe
 
 ## Code location and tests
 
-`Prototype<T>` and `ResumeDocument.clone` are implemented in `core`, and `POST /documents/:id/duplicate` uses them (`DocumentsService.duplicate`, the client). The copy keeps the id `clone` gave it. Duplicating from the UI is *planned*.
+`Prototype<T>` and `ResumeDocument.clone` are implemented in `core`, and `POST /documents/:id/duplicate` uses them (`DocumentsService.duplicate`, the client). The copy keeps the id `clone` gave it. The dashboard and the editor both offer *Duplicate*; the editor waits until every change is saved, because the server copies what is stored, and then opens the copy.
 
 | What | Where |
 |---|---|

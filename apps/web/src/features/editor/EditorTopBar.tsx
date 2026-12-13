@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { Tag } from '../../shared/ui/index.ts';
+import { DuplicateButton } from './DuplicateButton.tsx';
 import { ExportButton } from './export/ExportButton.tsx';
 import { SaveStatusIndicator } from './save/SaveStatusIndicator.tsx';
 import type { Autosave } from './save/use-autosave.ts';
@@ -36,6 +37,7 @@ export function EditorTopBar({ autosave, onShowFindings }: EditorTopBarProps) {
         <UndoRedoButtons />
         <SaveStatusIndicator {...autosave} />
         <FindingsButton onClick={onShowFindings} />
+        <DuplicateButton saveStatus={autosave.status} />
         <ExportButton onShowFindings={onShowFindings} />
       </div>
     </header>

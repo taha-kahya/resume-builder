@@ -2,12 +2,13 @@ import { Plus } from 'lucide-react';
 
 import { ButtonLink, EmptyState, PageHeader } from '../../shared/ui/index.ts';
 import { DocumentCard } from './DocumentCard.tsx';
-import { useDeleteDocument, useDocuments } from './use-documents.ts';
+import { useDeleteDocument, useDocuments, useDuplicateDocument } from './use-documents.ts';
 
 /** The dashboard: every CV of the user. */
 export function DocumentsPage() {
   const documents = useDocuments();
   const deleteDocument = useDeleteDocument();
+  const duplicateDocument = useDuplicateDocument();
 
   return (
     <>
@@ -20,6 +21,11 @@ export function DocumentsPage() {
           </ButtonLink>
         }
       />
+      {duplicateDocument.isError && (
+        <p role="alert" className="mb-6 text-danger">
+          Couldn't duplicate the CV. Try again.
+        </p>
+      )}
       {documents.isPending && <p className="text-ink-muted">Loading your CVs…</p>}
       {documents.isError && (
         <EmptyState
@@ -39,6 +45,10 @@ export function DocumentsPage() {
             <DocumentCard
               key={document.id}
               document={document}
+              duplicating={duplicateDocument.isPending}
+              onDuplicate={() => {
+                duplicateDocument.mutate(document.id);
+              }}
               onDelete={() => {
                 deleteDocument.mutate(document.id);
               }}

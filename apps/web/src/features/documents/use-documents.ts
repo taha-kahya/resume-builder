@@ -29,3 +29,12 @@ export function useCreateDocument() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: documentsQueryKey }),
   });
 }
+
+/** Copies a CV as a starting point for another application. */
+export function useDuplicateDocument() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => documentsApi.duplicate(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: documentsQueryKey }),
+  });
+}

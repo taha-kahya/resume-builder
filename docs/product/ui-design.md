@@ -79,7 +79,7 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 ```
 
 - A grid of **paper thumbnails**, with title, application tag, last-edited time and a validation badge.
-- Hovering (or keyboard focus) lifts the sheet slightly and reveals *Open*, *Duplicate* and *Delete*. On touch screens the actions are always visible.
+- Hovering (or keyboard focus) lifts the sheet slightly and reveals *Duplicate* and *Delete* on the sheet's corner, so they never take room from the title; the title and the sheet open the CV. On touch screens the actions are always visible.
 - Until real renders exist, the thumbnail is a stylized sheet with the title and a text outline in the document's layout.
 
 ### Editor (`/documents/:id`)
@@ -104,7 +104,7 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 - **Left rail:** *Application*, *Personal details*, *Design* (template, font, size, spacing, accent color) and *History* (saved versions), then the section list you can drag to reorder. Design changes are commands, so they can be undone like edits.
 - **Form panel:** fields for the selected section. Calm, labelled inputs; nothing nested more than one level deep.
 - **Desk:** the live preview, as a centered sheet on the desk background, with a zoom control and page count.
-- **Top bar:** title, application tag, undo/redo, save status ("Saving…" / "Saved"), validation count and *Export*.
+- **Top bar:** title, application tag, undo/redo, save status ("Saving…" / "Saved"), validation count, *Duplicate* and *Export*.
 
 ### Profile (`/profile`)
 
