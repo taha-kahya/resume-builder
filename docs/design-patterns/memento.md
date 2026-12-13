@@ -14,7 +14,7 @@ The code that stores revisions (the API and the history panel) should not depend
 |---|---|---|
 | **Originator** | `ResumeDocument` | Creates a memento of its current content (`createMemento`) and restores from one (`restore`) |
 | **Memento** | `DocumentMemento` | Immutable snapshot. Exposes only metadata (`kind`, `label`, `createdAt`); the state itself is readable only by the originator |
-| **Caretaker** | API `RevisionsService` (persistent store) and web `RevisionHistoryPanel` (lists and selects) | Keep mementos and hand them back, without inspecting or modifying their contents |
+| **Caretaker** | API `RevisionsService` (persistent store) and web `HistoryPanel` (lists and selects) | Keep mementos and hand them back, without inspecting or modifying their contents |
 
 ## Class diagram
 
@@ -86,12 +86,13 @@ sequenceDiagram
 
 | What | Where |
 |---|---|
-| Originator, memento | `packages/core/src/document/` |
-| Restore command | `packages/core/src/editor/restore-revision-command.ts` |
-| Persistent caretaker | `apps/api/src/revisions/` |
-| UI caretaker | `apps/web/src/features/editor/history/` (`use-revisions.ts`, `HistoryPanel`) |
+| Originator | [`resume-document.ts`](../../packages/core/src/document/resume-document.ts) |
+| Memento | [`document-memento.ts`](../../packages/core/src/document/document-memento.ts) |
+| Restore command | [`restore-revision-command.ts`](../../packages/core/src/editor/restore-revision-command.ts) |
+| Persistent caretaker | [`revisions.service.ts`](../../apps/api/src/revisions/revisions.service.ts) and its repository, in [`apps/api/src/revisions/`](../../apps/api/src/revisions/) |
+| UI caretaker | [`features/editor/history/`](../../apps/web/src/features/editor/history/) ([`use-revisions.ts`](../../apps/web/src/features/editor/history/use-revisions.ts), [`use-revision-actions.ts`](../../apps/web/src/features/editor/history/use-revision-actions.ts), [`HistoryPanel.tsx`](../../apps/web/src/features/editor/history/HistoryPanel.tsx)) |
 
-Tests:
+Tests ([`document-memento.test.ts`](../../packages/core/src/document/document-memento.test.ts), [`restore-revision-command.test.ts`](../../packages/core/src/editor/restore-revision-command.test.ts), [`revisions.int-spec.ts`](../../apps/api/src/revisions/revisions.int-spec.ts), [`revisions-ownership.int-spec.ts`](../../apps/api/src/revisions/revisions-ownership.int-spec.ts)):
 - `restore(createMemento())` yields content deep-equal to the original;
 - editing the document after creating a memento doesn't change the memento;
 - `deserialize(serialize(m))` round-trips;

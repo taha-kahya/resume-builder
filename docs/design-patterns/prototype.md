@@ -90,10 +90,12 @@ Ids are reassigned by `withNewIds(content, newId)`, the one place that knows whe
 
 | What | Where |
 |---|---|
-| `Prototype`, `ResumeDocument.clone`, `withNewIds` | `packages/core/src/document/` |
-| Client | `apps/api/src/documents/documents.service.ts` |
+| `Prototype` | [`prototype.ts`](../../packages/core/src/document/prototype.ts) |
+| `ResumeDocument.clone` | [`resume-document.ts`](../../packages/core/src/document/resume-document.ts), with [`with-new-ids.ts`](../../packages/core/src/document/with-new-ids.ts) |
+| Client | `DocumentsService.duplicate` in [`documents.service.ts`](../../apps/api/src/documents/documents.service.ts) |
+| UI | [`DuplicateButton.tsx`](../../apps/web/src/features/editor/DuplicateButton.tsx), [`DocumentCard.tsx`](../../apps/web/src/features/documents/DocumentCard.tsx) |
 
-Tests:
+Tests ([`resume-document-clone.test.ts`](../../packages/core/src/document/resume-document-clone.test.ts), [`documents.int-spec.ts`](../../apps/api/src/documents/documents.int-spec.ts), [`documents-ownership.int-spec.ts`](../../apps/api/src/documents/documents-ownership.int-spec.ts)):
 - the clone deep-equals the original except for ids and title;
 - **independence:** mutating a nested array in the clone doesn't change the original (guards against shallow copies);
 - all ids in the clone are new and unique;

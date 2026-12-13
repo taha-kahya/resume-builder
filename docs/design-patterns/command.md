@@ -140,11 +140,14 @@ sequenceDiagram
 
 | What | Where |
 |---|---|
-| Interface, history, commands | `packages/core/src/editor/` |
-| Receiver operations | `packages/core/src/document/operations/` |
-| Reducer wiring | `apps/web/src/features/editor/state/` |
+| `Command`, `CommandHistory` | [`command.ts`](../../packages/core/src/editor/command.ts), [`command-history.ts`](../../packages/core/src/editor/command-history.ts) |
+| Concrete commands | [`update-field-command.ts`](../../packages/core/src/editor/update-field-command.ts), [`entry-commands.ts`](../../packages/core/src/editor/entry-commands.ts), [`section-commands.ts`](../../packages/core/src/editor/section-commands.ts), [`design-commands.ts`](../../packages/core/src/editor/design-commands.ts), [`set-application-context-command.ts`](../../packages/core/src/editor/set-application-context-command.ts), [`apply-profile-updates-command.ts`](../../packages/core/src/editor/apply-profile-updates-command.ts), [`restore-revision-command.ts`](../../packages/core/src/editor/restore-revision-command.ts) |
+| `PartUpdateCommand` (Template Method base) | [`part-update-command.ts`](../../packages/core/src/editor/part-update-command.ts) |
+| Receiver operations | [`document/operations/`](../../packages/core/src/document/operations/) |
+| Invoker wiring (reducer, context) | [`features/editor/state/`](../../apps/web/src/features/editor/state/) |
+| Clients | e.g. [`use-command-field.ts`](../../apps/web/src/features/editor/fields/use-command-field.ts), [`SortableSectionList.tsx`](../../apps/web/src/features/editor/panels/SortableSectionList.tsx), [`use-profile-updates.ts`](../../apps/web/src/features/editor/profile-sync/use-profile-updates.ts) |
 
-Tests (Vitest), for every concrete command:
+Tests (Vitest, next to each file: `*-command.test.ts`, [`command-history.test.ts`](../../packages/core/src/editor/command-history.test.ts), [`editor-reducer.test.ts`](../../apps/web/src/features/editor/state/editor-reducer.test.ts)), for every concrete command:
 - `undo(execute(doc))` deep-equals `doc`;
 - `execute` does not mutate its input;
 - history: undo/redo sequences, redo cleared after a new command, limit enforcement, merge behaviour.

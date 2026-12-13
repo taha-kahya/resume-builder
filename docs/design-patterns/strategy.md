@@ -112,11 +112,13 @@ This contract between [Strategy](strategy.md) and [Adapter](adapter.md) is what 
 
 | What | Where |
 |---|---|
-| Interface, layouts, registry, pipeline | `packages/core/src/layout/` |
-| `RenderTree` types | `packages/core/src/rendering/render-tree.ts` |
-| Template pickers (new-CV wizard, Design panel) | `apps/web/src/features/documents/layout-options.ts`: built from `createLayoutRegistry().list()`, so each layout's name and description live only in its class |
+| Strategy | [`layout-strategy.ts`](../../packages/core/src/layout/layout-strategy.ts) |
+| Concrete strategies | [`single-column-layout.ts`](../../packages/core/src/layout/single-column-layout.ts), [`two-column-layout.ts`](../../packages/core/src/layout/two-column-layout.ts), sharing [`section-blocks.ts`](../../packages/core/src/layout/section-blocks.ts) |
+| Context | [`render-pipeline.ts`](../../packages/core/src/layout/render-pipeline.ts), with [`layout-registry.ts`](../../packages/core/src/layout/layout-registry.ts) and [`default-layouts.ts`](../../packages/core/src/layout/default-layouts.ts) |
+| `RenderTree` types | [`render-tree.ts`](../../packages/core/src/rendering/render-tree.ts) |
+| Template pickers (new-CV wizard, Design panel) | [`layout-options.ts`](../../apps/web/src/features/documents/layout-options.ts): built from `createLayoutRegistry().list()`, so each layout's name and description live only in its class |
 
-Tests:
+Tests (next to each file in [`layout/`](../../packages/core/src/layout/): `single-column-layout.test.ts`, `two-column-layout.test.ts`, `section-blocks.test.ts`, `render-pipeline.test.ts`):
 - each layout: a sample document produces the expected tree;
 - `TwoColumnLayout` puts skills and contact in the sidebar and everything else in the main column;
 - hidden sections appear in no layout;

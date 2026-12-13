@@ -119,11 +119,14 @@ The chain, its five handlers and `validateDocument(content, now)` are implemente
 
 | What | Where |
 |---|---|
-| Handlers, chain builder, `Finding` | `packages/core/src/validation/` |
-| Findings panel | `apps/web/src/features/editor/validation/` |
-| API endpoint | `apps/api/src/documents/` |
+| Handler | [`validation-handler.ts`](../../packages/core/src/validation/validation-handler.ts) |
+| Concrete handlers | [`schema-handler.ts`](../../packages/core/src/validation/schema-handler.ts), [`required-fields-handler.ts`](../../packages/core/src/validation/required-fields-handler.ts), [`placeholder-handler.ts`](../../packages/core/src/validation/placeholder-handler.ts), [`date-consistency-handler.ts`](../../packages/core/src/validation/date-consistency-handler.ts), [`empty-section-handler.ts`](../../packages/core/src/validation/empty-section-handler.ts) |
+| Chain builder, `validateDocument` | [`validation-chain.ts`](../../packages/core/src/validation/validation-chain.ts) |
+| `Finding` | [`finding.ts`](../../packages/core/src/validation/finding.ts) |
+| Findings panel and field marks | [`features/editor/validation/`](../../apps/web/src/features/editor/validation/) |
+| API endpoint | `GET /documents/:id/validation` in [`documents.controller.ts`](../../apps/api/src/documents/documents.controller.ts) |
 
-Tests:
+Tests (next to each file in [`validation/`](../../packages/core/src/validation/), e.g. [`validation-chain.test.ts`](../../packages/core/src/validation/validation-chain.test.ts)):
 - each handler on its own, with documents that do and don't trigger it;
 - the chain: findings from all handlers are combined in order; `SchemaHandler` stops the chain on a malformed document;
 - date edge cases: `present`, same month, future start date with a fixed `now`.

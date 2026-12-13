@@ -18,7 +18,7 @@ If react-pdf calls were spread through the code:
 | **Target** | `DocumentRenderer<TView, TFile>` (in `core`) | The interface clients use: `toView(tree)`, `toPdf(tree)`. `TFile` is generic because `core` doesn't depend on browser types such as `Blob` |
 | **Adaptee** | `@react-pdf/renderer` | Third-party library with its own API |
 | **Adapter** | `ReactPdfAdapter` (in `web`) | Implements `DocumentRenderer` by translating render nodes into react-pdf elements and styles |
-| **Client** | `PreviewPane`, `useExportPdf` | Depend only on `DocumentRenderer` |
+| **Client** | `useRenderPdf`, shared by the preview (`usePreviewPdf`) and export (`useExportPdf`) | Depends only on `DocumentRenderer` |
 
 This is an **object adapter**: it uses react-pdf by composition, not inheritance.
 
@@ -78,11 +78,12 @@ classDiagram
 
 | What | Where |
 |---|---|
-| Target interface | `packages/core/src/rendering/document-renderer.ts` |
-| Adapter | `apps/web/src/features/rendering/react-pdf/` (`ReactPdfAdapter`, `node-renderers.tsx`, `styles.ts`, `fonts.ts`) |
-| Clients | `apps/web/src/features/rendering/PreviewPane.tsx`, `useExportPdf.ts` |
+| Target interface | [`document-renderer.ts`](../../packages/core/src/rendering/document-renderer.ts) |
+| Adapter | [`ReactPdfAdapter.tsx`](../../apps/web/src/features/rendering/react-pdf/ReactPdfAdapter.tsx), with [`node-renderers.tsx`](../../apps/web/src/features/rendering/react-pdf/node-renderers.tsx), [`styles.ts`](../../apps/web/src/features/rendering/react-pdf/styles.ts) and [`fonts.ts`](../../apps/web/src/features/rendering/react-pdf/fonts.ts) |
+| How clients get it | [`rendering-services.ts`](../../apps/web/src/features/rendering/rendering-services.ts) (loads the adapter on first use) |
+| Clients | [`use-render-pdf.ts`](../../apps/web/src/features/rendering/use-render-pdf.ts), used by [`use-preview-pdf.ts`](../../apps/web/src/features/editor/preview/use-preview-pdf.ts) (`PreviewPane`) and [`use-export-pdf.ts`](../../apps/web/src/features/editor/export/use-export-pdf.ts) |
 
-Tests:
+Tests ([`ReactPdfAdapter.test.tsx`](../../apps/web/src/features/rendering/react-pdf/ReactPdfAdapter.test.tsx), [`ReactPdfAdapter.pdf.test.tsx`](../../apps/web/src/features/rendering/react-pdf/ReactPdfAdapter.pdf.test.tsx), the fake in [`test/rendering.ts`](../../apps/web/src/test/rendering.ts)):
 - each node type maps to the expected react-pdf element and style;
 - clients are tested with a **fake `DocumentRenderer`**, which proves they don't depend on react-pdf;
 - one smoke test produces a real PDF blob from a sample tree.
