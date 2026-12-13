@@ -124,10 +124,19 @@ Pending changes are saved when the editor closes, and closing the tab with unsav
 
 - **Save version** asks the originator for a memento of the current content (`ResumeDocument.createMemento`) and posts its record to `/documents/:id/revisions`. The name is optional.
 - **Preview** fetches the revision (once; revisions never change), turns it back into a `DocumentMemento`, and shows the originator's restored content on the desk instead of the current document, with a notice and *Back to current*. Leaving the history panel ends the preview.
-- **Restore** first saves the current content as an automatic revision ("Before restoring …"), then runs a `RestoreRevisionCommand`, so it can be undone like any edit; autosave then saves the restored content. If the automatic revision can't be saved, nothing is restored. `useSaveAutomaticRevision` is meant for every risky operation, such as applying profile updates later.
+- **Restore** first saves the current content as an automatic revision ("Before restoring …"), then runs a `RestoreRevisionCommand`, so it can be undone like any edit; autosave then saves the restored content. If the automatic revision can't be saved, nothing is restored. `useSaveAutomaticRevision` is shared by every risky operation; applying profile updates uses it too.
 - **Delete** asks for confirmation, because it can't be undone.
 
 The panel never reads a memento's content itself: it only passes mementos between the originator and the API.
+
+### Profile updates
+
+`features/editor/profile-sync/` brings profile changes into the CV ([profile sync](data-model.md#profile-sync)).
+
+- `useProfileUpdates` runs `detectProfileUpdates` on the open content and the cached profile. Editing the profile in this tab updates that cache; in the editor, the profile is also refetched when the window gets focus again, so edits made in another tab show up.
+- While anything is pending, a banner under the top bar offers *Review updates*. Orphaned entries alone don't show the banner; they are listed in the review.
+- The review is a modal dialog (Radix, in `shared/ui/Dialog`) with a before/after table per part. Fields not edited in this CV start selected. For a selected field, the lines it loses are struck out and the lines it gains are underlined, like tracked changes.
+- *Apply* saves an automatic revision ("Before applying profile updates") and then runs one `ApplyProfileUpdatesCommand`; if the revision can't be saved, nothing changes. *Skip these updates* runs the command with nothing selected, which only records the profile's versions, so no revision is needed and the same updates aren't offered again.
 
 ## Preview and export
 

@@ -5,8 +5,9 @@ import { profileApi } from './profile-api.ts';
 
 export const profileQueryKey = ['profile'] as const;
 
-export function useProfile() {
-  return useQuery({ queryKey: profileQueryKey, queryFn: profileApi.get });
+/** The user's profile. `refetchOnWindowFocus` refreshes it when the user comes back to the tab. */
+export function useProfile({ refetchOnWindowFocus = false } = {}) {
+  return useQuery({ queryKey: profileQueryKey, queryFn: profileApi.get, refetchOnWindowFocus });
 }
 
 /** Saves the personal details and puts the result into the cached profile. */

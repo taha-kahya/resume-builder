@@ -10,6 +10,7 @@ import { useAutosave } from './save/use-autosave.ts';
 import { FormPanel } from './panels/FormPanel.tsx';
 import { SectionRail } from './panels/SectionRail.tsx';
 import { PreviewPane } from './preview/PreviewPane.tsx';
+import { ProfileUpdatesNotice } from './profile-sync/ProfileUpdatesNotice.tsx';
 import { useEditor } from './state/editor-context.ts';
 import { PERSONAL, selectionOf, type EditorSelection } from './panels/selection.ts';
 import { focusField } from './validation/field-anchor.ts';
@@ -47,6 +48,7 @@ export function EditorLayout() {
             }}
           />
           {autosave.status === 'conflict' && <ConflictBanner />}
+          <ProfileUpdatesNotice />
           <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(22rem,30rem)_1fr]">
             <SectionRail selection={selection} onSelect={select} />
             <FormPanel selection={selection} onJump={jumpTo} />

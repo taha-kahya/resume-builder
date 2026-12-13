@@ -118,7 +118,7 @@ These five interactions give the app its own character. Each is tied to a featur
 |---|---|---|---|
 | **Proofreader's marks** | [F11 Validation](features.md#f11-validation-) | Terracotta marks in the margin next to the affected section on the preview sheet; clicking one jumps to the field | Findings panel, plus a mark on each affected section in the rail and on the field itself |
 | **History timeline** | [F9 Version history](features.md#f9-drafts-and-version-history-) | A horizontal timeline under the sheet; dragging along it previews each revision on the sheet | A revision list; selecting one previews it |
-| **Track changes** | [F10 Profile updates](features.md#f10-profile-based-updates-) | Changes from the profile appear inline: insertions underlined in `success`, removals struck through in `danger` | A before/after table per field |
+| **Track changes** | [F10 Profile updates](features.md#f10-profile-based-updates-) | Changes from the profile appear inline: insertions underlined in `success`, removals struck through in `danger` | A before/after table per field, with the same marks on the lines that change |
 | **Paper thumbnails** | [F9 Dashboard](features.md#f9-drafts-and-version-history-) | A small render of each CV's real first page | A stylized sheet showing title and section outline |
 | **Command palette** (`⌘K`) | [F8](features.md#f8-undo-and-redo-) and all editor actions | Search any action: "Add experience", "Switch to two-column", "Save version" | — (always built; it is a small component) |
 
@@ -136,7 +136,8 @@ Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), st
 | TextField, TextArea, DateField | Label above, help or error text below (shared `Field` wrapper). DateField *(planned)*: the `YYYY-MM` date field has a "present" toggle. |
 | Card, Sheet | `paper` background; Sheet is the CV page with `shadow-sheet` |
 | Tag | Application swatch + text; the swatch comes from a hash of the company name |
-| Dialog, Popover, Tooltip, Tabs, Menu *(planned)* | Radix |
+| Dialog | Radix: a title, one sentence of description, a scrolling body and the actions at the bottom; `shadow-float` |
+| Popover, Tooltip, Tabs, Menu *(planned)* | Radix |
 | Toast *(planned)* | Bottom-center, short, for "Saved version", "Copied", errors |
 | CommandPalette *(planned)* | cmdk, opened with `⌘K` / `Ctrl+K` |
 | EmptyState | Serif headline, one sentence, one action |
