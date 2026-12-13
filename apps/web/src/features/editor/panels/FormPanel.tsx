@@ -1,5 +1,6 @@
 import { assertNever, type DocumentContent, type FieldPath } from '@resume-builder/core';
 
+import { HistoryPanel } from '../history/HistoryPanel.tsx';
 import { useEditor } from '../state/editor-context.ts';
 import { FindingsPanel } from '../validation/FindingsPanel.tsx';
 import { ApplicationPanel } from './ApplicationPanel.tsx';
@@ -36,6 +37,8 @@ function panelFor(
       return <PersonalPanel />;
     case 'design':
       return <DesignPanel />;
+    case 'history':
+      return <HistoryPanel />;
     case 'findings':
       return <FindingsPanel onJump={onJump} />;
     case 'section': {

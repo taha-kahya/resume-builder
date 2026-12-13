@@ -118,6 +118,17 @@ Pending changes are saved when the editor closes, and closing the tab with unsav
 - Picking a finding **jumps to its field**: the editor selects the field's panel (rendered at once with `flushSync`), opens the collapsed entry it is in, and focuses its first input. Every editor field is wrapped in a `FieldAnchor`, which marks it with `data-field` (the path's `fieldKey`) and draws a proofreader's mark in the margin while it has findings.
 - Rail items with findings get a small terracotta mark too. The marks are decorative: screen readers get the findings from the panel, and each marked field carries its messages as hidden text.
 
+### History
+
+*History* in the rail opens the saved versions of the CV (`features/editor/history/`), the web's caretaker in the [Memento](../design-patterns/memento.md) pattern.
+
+- **Save version** asks the originator for a memento of the current content (`ResumeDocument.createMemento`) and posts its record to `/documents/:id/revisions`. The name is optional.
+- **Preview** fetches the revision (once; revisions never change), turns it back into a `DocumentMemento`, and shows the originator's restored content on the desk instead of the current document, with a notice and *Back to current*. Leaving the history panel ends the preview.
+- **Restore** runs a `RestoreRevisionCommand`, so it can be undone like any edit; autosave then saves the restored content.
+- **Delete** asks for confirmation, because it can't be undone.
+
+The panel never reads a memento's content itself: it only passes mementos between the originator and the API.
+
 ## Preview and export
 
 ```mermaid

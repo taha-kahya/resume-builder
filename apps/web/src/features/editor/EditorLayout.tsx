@@ -1,45 +1,71 @@
 import type { FieldPath } from '@resume-builder/core';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { EditorTopBar } from './EditorTopBar.tsx';
+import { RevisionPreviewContext, type PreviewedRevision } from './history/revision-preview.ts';
+import { RevisionPreviewNotice } from './history/RevisionPreviewNotice.tsx';
 import { ConflictBanner } from './save/ConflictBanner.tsx';
 import { useAutosave } from './save/use-autosave.ts';
 import { FormPanel } from './panels/FormPanel.tsx';
 import { SectionRail } from './panels/SectionRail.tsx';
 import { PreviewPane } from './preview/PreviewPane.tsx';
+import { useEditor } from './state/editor-context.ts';
 import { PERSONAL, selectionOf, type EditorSelection } from './panels/selection.ts';
 import { focusField } from './validation/field-anchor.ts';
 import { FindingsProvider } from './validation/FindingsProvider.tsx';
 
 /** Top bar, then the rail, the form panel and the desk with the live preview. */
 export function EditorLayout() {
+  const { document } = useEditor();
   const [selection, setSelection] = useState<EditorSelection>(PERSONAL);
+  const [previewed, setPreviewed] = useState<PreviewedRevision | null>(null);
+  const revisionPreview = useMemo(() => ({ previewed, setPreviewed }), [previewed]);
   const autosave = useAutosave();
+
+  // A saved version is previewed only while the history panel is open.
+  const select = (next: EditorSelection) => {
+    setSelection(next);
+    setPreviewed(null);
+  };
   const jumpTo = (path: FieldPath) => {
     // Render the field's panel now, so the field exists when it is focused.
     flushSync(() => {
-      setSelection(selectionOf(path));
+      select(selectionOf(path));
     });
     focusField(path);
   };
 
   return (
     <FindingsProvider>
-      <div className="flex h-screen flex-col">
-        <EditorTopBar
-          autosave={autosave}
-          onShowFindings={() => {
-            setSelection({ kind: 'findings' });
-          }}
-        />
-        {autosave.status === 'conflict' && <ConflictBanner />}
-        <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(22rem,30rem)_1fr]">
-          <SectionRail selection={selection} onSelect={setSelection} />
-          <FormPanel selection={selection} onJump={jumpTo} />
-          <PreviewPane />
+      <RevisionPreviewContext value={revisionPreview}>
+        <div className="flex h-screen flex-col">
+          <EditorTopBar
+            autosave={autosave}
+            onShowFindings={() => {
+              select({ kind: 'findings' });
+            }}
+          />
+          {autosave.status === 'conflict' && <ConflictBanner />}
+          <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(22rem,30rem)_1fr]">
+            <SectionRail selection={selection} onSelect={select} />
+            <FormPanel selection={selection} onJump={jumpTo} />
+            <PreviewPane
+              content={previewed?.content ?? document}
+              notice={
+                previewed && (
+                  <RevisionPreviewNotice
+                    previewed={previewed}
+                    onClose={() => {
+                      setPreviewed(null);
+                    }}
+                  />
+                )
+              }
+            />
+          </div>
         </div>
-      </div>
+      </RevisionPreviewContext>
     </FindingsProvider>
   );
 }

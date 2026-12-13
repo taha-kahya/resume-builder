@@ -5,6 +5,7 @@ export type EditorSelection =
   | { kind: 'application' }
   | { kind: 'personal' }
   | { kind: 'design' }
+  | { kind: 'history' }
   | { kind: 'findings' }
   | { kind: 'section'; sectionId: SectionId };
 

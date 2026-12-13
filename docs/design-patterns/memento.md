@@ -82,14 +82,14 @@ sequenceDiagram
 
 ## Code location and tests
 
-`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`, and the API's `RevisionsService` stores them (`/documents/:id/revisions`); the history panel is *planned*.
+`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`, the API's `RevisionsService` stores them (`/documents/:id/revisions`), and the editor's history panel saves, previews and restores them ([frontend](../architecture/frontend.md#history)). Automatic revisions before risky operations are *planned*.
 
 | What | Where |
 |---|---|
 | Originator, memento | `packages/core/src/document/` |
 | Restore command | `packages/core/src/editor/restore-revision-command.ts` |
 | Persistent caretaker | `apps/api/src/revisions/` |
-| UI caretaker | `apps/web/src/features/editor/history/` |
+| UI caretaker | `apps/web/src/features/editor/history/` (`use-revisions.ts`, `HistoryPanel`) |
 
 Tests:
 - `restore(createMemento())` yields content deep-equal to the original;

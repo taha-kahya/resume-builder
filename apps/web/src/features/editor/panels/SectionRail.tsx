@@ -13,7 +13,7 @@ export interface SectionRailProps {
   onSelect: (selection: EditorSelection) => void;
 }
 
-/** The application, personal details, design and the sections in CV order; pick one to edit it. */
+/** The application, personal details, design, history and the sections in CV order; pick one. */
 export function SectionRail({ selection, onSelect }: SectionRailProps) {
   const { document, execute } = useEditor();
   const marked = markedParts(useFindings());
@@ -51,6 +51,13 @@ export function SectionRail({ selection, onSelect }: SectionRailProps) {
         selected={selection.kind === 'design'}
         onSelect={() => {
           onSelect({ kind: 'design' });
+        }}
+      />
+      <RailItem
+        label="History"
+        selected={selection.kind === 'history'}
+        onSelect={() => {
+          onSelect({ kind: 'history' });
         }}
       />
       <div className="my-2 h-px bg-rule" />
