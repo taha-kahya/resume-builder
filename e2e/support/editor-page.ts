@@ -22,7 +22,7 @@ export class EditorPage {
   async showPanel(name: string): Promise<void> {
     await this.page
       .getByRole('navigation', { name: 'Sections' })
-      .getByRole('button', { name })
+      .getByRole('button', { name, exact: true })
       .click();
   }
 
@@ -40,6 +40,6 @@ export class EditorPage {
   }
 
   button(name: string | RegExp): Locator {
-    return this.page.getByRole('button', { name });
+    return this.page.getByRole('button', { name, exact: true });
   }
 }

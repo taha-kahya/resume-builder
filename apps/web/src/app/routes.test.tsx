@@ -24,6 +24,17 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('names the browser tab after the current page', async () => {
+    logIn();
+    renderRoute('/documents');
+
+    await screen.findByRole('heading', { name: 'Your CVs' });
+    expect(document.title).toBe('Your CVs · Resume Builder');
+    await userEvent.click(screen.getByRole('link', { name: 'Profile' }));
+    await screen.findByRole('heading', { name: 'Profile' });
+    expect(document.title).toBe('Profile · Resume Builder');
+  });
+
   it('shows the logged-in account', async () => {
     logIn();
     renderRoute('/documents');

@@ -1,7 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router';
 
-import { Tag } from '../../shared/ui/index.ts';
+import { PageTitle, Tag } from '../../shared/ui/index.ts';
 import { DuplicateButton } from './DuplicateButton.tsx';
 import { ExportButton } from './export/ExportButton.tsx';
 import { SaveStatusIndicator } from './save/SaveStatusIndicator.tsx';
@@ -31,6 +31,7 @@ export function EditorTopBar({ autosave, onShowFindings }: EditorTopBarProps) {
       >
         <ArrowLeft size={18} strokeWidth={1.5} aria-hidden />
       </Link>
+      <PageTitle title={title} />
       <h1 className="truncate font-serif text-xl">{title}</h1>
       {application && <Tag label={application} swatchKey={company || role} />}
       <div className="ml-auto flex items-center gap-4">

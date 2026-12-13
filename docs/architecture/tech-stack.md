@@ -62,6 +62,7 @@ Every technology used, what it does in this project, and why it was chosen over 
 | **React Testing Library** **(added)** | Component tests | Tests behaviour the way a user interacts, not implementation details. |
 | **Jest** + **Supertest** | Tests for `api` | NestJS's default test setup; Supertest for HTTP-level tests. |
 | **Playwright** **(added)** | End-to-end tests in `e2e/` | Drives a real browser against the real API and database, which the PDF preview, downloads and dialogs need; locators by role and label, like React Testing Library. |
+| **axe-core** **(added)** | Accessibility checks in the end-to-end tests | Finds WCAG violations (contrast, landmarks, names) that tests of behaviour miss. |
 
 ## Tooling and infrastructure
 

@@ -69,6 +69,18 @@ describe('new CV wizard', () => {
     });
   });
 
+  it('moves focus to the heading of each new step, so screen readers announce it', async () => {
+    withProfile();
+    renderRoute('/documents/new');
+
+    await userEvent.type(await screen.findByLabelText('Title'), 'Backend CV');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(screen.getByRole('heading', { name: 'Choose entries' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { name: 'Name and template' })).toHaveFocus();
+  });
+
   it('needs a title before moving on', async () => {
     withProfile();
     renderRoute('/documents/new');

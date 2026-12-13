@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router';
 
 import { AccountMenu } from '../../features/auth/index.ts';
-import { cx } from '../../shared/ui/index.ts';
+import { cx, MAIN_CONTENT_ID, SkipLink } from '../../shared/ui/index.ts';
 
 const NAV_ITEMS = [
   { to: '/documents', label: 'Documents' },
@@ -12,6 +12,7 @@ const NAV_ITEMS = [
 export function AppShell() {
   return (
     <div className="min-h-screen">
+      <SkipLink />
       <header className="border-b border-rule bg-paper">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-6">
           <span className="font-serif text-xl">Resume Builder</span>
@@ -34,7 +35,12 @@ export function AppShell() {
           <AccountMenu />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      {/* Focusable by script, so the skip link moves focus here. */}
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className="mx-auto max-w-6xl px-6 py-10 outline-none"
+      >
         <Outlet />
       </main>
     </div>

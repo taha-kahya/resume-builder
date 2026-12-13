@@ -8,7 +8,10 @@ export interface InlineConfirmProps {
   onCancel: () => void;
 }
 
-/** Asks to confirm a destructive action in place, instead of opening a dialog. */
+/**
+ * Asks to confirm a destructive action in place, instead of opening a dialog.
+ * It replaces the button that opened it, so focus moves to the safe choice.
+ */
 export function InlineConfirm({
   prompt,
   confirmLabel = 'Delete',
@@ -21,7 +24,7 @@ export function InlineConfirm({
       <Button variant="danger" onClick={onConfirm}>
         {confirmLabel}
       </Button>
-      <Button variant="ghost" onClick={onCancel}>
+      <Button variant="ghost" autoFocus onClick={onCancel}>
         Keep
       </Button>
     </div>

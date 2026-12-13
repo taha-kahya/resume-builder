@@ -9,6 +9,8 @@ test('a visitor registers, logs out and logs back in', async ({ page }) => {
   await expect(page).toHaveURL(/\/login$/);
 
   await page.getByRole('link', { name: 'Create an account' }).click();
+  // Both forms have the same fields: wait for the right one.
+  await expect(page.getByRole('heading', { name: 'Create an account' })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();

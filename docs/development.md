@@ -79,7 +79,7 @@ pnpm test:e2e
 
 If `pnpm dev` is running, the tests use those servers. Otherwise Playwright starts the API (`pnpm start`, so build first with `pnpm build`) and the web dev server itself. Each test registers its own `e2e-…@example.com` account through the API, so tests run in parallel and need no empty database; they do leave those accounts in the development database.
 
-Tests find elements by role and label, as users and screen readers do. Shared steps live in `e2e/support/`: the `account` fixture (a new account with the page logged in), sample data that is created through the API, and `EditorPage`, a page object for the editor.
+`accessibility.spec.ts` runs axe on each page, dialog and editor panel ([accessibility](product/ui-design.md#accessibility)). Tests find elements by role and label, as users and screen readers do. Shared steps live in `e2e/support/`: the `account` fixture (a new account with the page logged in), sample data that is created through the API, and `EditorPage`, a page object for the editor.
 
 ## Git workflow
 

@@ -29,12 +29,13 @@ Defined once in the Tailwind theme (`apps/web/src/styles.css`), which turns them
 | `accent` | `#2B4C7E` | Primary actions, links, focus rings (ink blue) |
 | `accent-soft` | `#E3E9F2` | Selected states, subtle highlights |
 | `mark` | `#C8623E` | Proofreader's marks, attention (terracotta) |
-| `success` | `#4F7A5A` | Saved, applied, insertions |
+| `mark-ink` | `#A44D2C` | The mark color for small text, such as a warning count |
+| `success` | `#4A7455` | Saved, applied, insertions |
 | `danger` | `#A8402F` | Errors, destructive actions, deletions |
 
 **Application tags** use six muted "swatch" colors (`#D9C7A7`, `#B9C9B5`, `#C9B8CF`, `#E2B9A6`, `#AFC3D6`, `#D6CDA0`). A company always gets the same swatch, picked from a hash of its name.
 
-**Contrast:** `ink` and `accent` on `desk`/`paper` meet WCAG AA for body text. `mark` is used for icons, large text and marks only, not for body text.
+**Contrast:** every text color (`ink`, `ink-muted`, `accent`, `mark-ink`, `success`, `danger`) meets WCAG AA (4.5:1) on `desk` and `paper`. `mark` is lighter, so it is used for icons, large text and marks only; small text in that color uses `mark-ink`.
 
 ### Typography
 
@@ -145,10 +146,16 @@ Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), st
 
 ## Accessibility
 
-- Every interaction works with the keyboard, including section reordering (dnd-kit keyboard sensor) and the timeline.
+The target is WCAG 2.2 level AA.
+
+- Every interaction works with the keyboard, including section reordering (dnd-kit keyboard sensor, with spoken announcements of the new position) and the history panel.
 - Visible focus ring: 2 px `accent`, offset from the element.
-- Color is never the only signal: marks and tags also have icons or text.
+- A "Skip to main content" link is the first stop on every signed-in page. Each page has one `h1`, one `main` landmark, and a tab title naming the page (`PageTitle`).
+- Focus is never lost: dialogs keep it inside and return it (Radix); a new wizard step moves it to the step's heading; an in-place confirmation moves it to its safe choice ("Keep").
+- Form errors are linked to their field (`aria-invalid`, `aria-describedby`); status messages use `role="status"` and failures `role="alert"`.
+- Color is never the only signal: marks and tags also have icons or text, and track changes in the profile updates dialog are read out as "Removed:" and "Added:".
 - `prefers-reduced-motion` turns off non-essential motion.
+- Checked automatically: the end-to-end tests run [axe](https://github.com/dequelabs/axe-core) on every page, dialog and editor panel, and fail on any WCAG A/AA or best-practice violation.
 
 ## Out of scope for now
 

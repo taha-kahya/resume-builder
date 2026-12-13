@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { assertNever, type Profile } from '@resume-builder/core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { Button, Card } from '../../../shared/ui/index.ts';
@@ -28,12 +29,20 @@ export function NewDocumentWizard({ profile, onCreate }: NewDocumentWizardProps)
     },
   });
   const [current, setCurrent] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const step = WIZARD_STEPS[current] ?? WIZARD_STEPS[0];
   const isLast = current === WIZARD_STEPS.length - 1;
 
+  // The step's heading takes focus, so screen readers announce the new step.
+  const goTo = (index: number) => {
+    flushSync(() => {
+      setCurrent(index);
+    });
+    headingRef.current?.focus();
+  };
   const next = async () => {
     if (await form.trigger(step.fields)) {
-      setCurrent(current + 1);
+      goTo(current + 1);
     }
   };
   const create = form.handleSubmit(async (values) => {
@@ -57,7 +66,9 @@ export function NewDocumentWizard({ profile, onCreate }: NewDocumentWizardProps)
       >
         <StepIndicator steps={WIZARD_STEPS} current={current} />
         <Card className="flex flex-col gap-6">
-          <h2 className="font-serif text-2xl">{step.title}</h2>
+          <h2 ref={headingRef} tabIndex={-1} className="font-serif text-2xl outline-none">
+            {step.title}
+          </h2>
           {renderStep(step.id, profile)}
         </Card>
         {form.formState.errors.root && (
@@ -70,7 +81,7 @@ export function NewDocumentWizard({ profile, onCreate }: NewDocumentWizardProps)
             variant="ghost"
             disabled={current === 0}
             onClick={() => {
-              setCurrent(current - 1);
+              goTo(current - 1);
             }}
           >
             Back

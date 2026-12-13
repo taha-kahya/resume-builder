@@ -53,20 +53,22 @@ export function UpdateGroup({ update, selected, onToggle }: UpdateGroupProps) {
               </td>
               <td className="py-2 pr-3">
                 <span className="block font-medium">{label}</span>
-                {change.overridden && <span className="text-xs text-mark">Edited in this CV</span>}
+                {change.overridden && (
+                  <span className="text-xs text-mark-ink">Edited in this CV</span>
+                )}
               </td>
               <td className="py-2 pr-3">
                 <Lines
                   lines={valueLines(change.current)}
                   others={valueLines(change.incoming)}
-                  changedClassName={isSelected ? REMOVED : ''}
+                  mark={isSelected ? REMOVED : undefined}
                 />
               </td>
               <td className={cx('py-2', !isSelected && 'text-ink-muted')}>
                 <Lines
                   lines={valueLines(change.incoming)}
                   others={valueLines(change.current)}
-                  changedClassName={isSelected ? INSERTED : ''}
+                  mark={isSelected ? INSERTED : undefined}
                 />
               </td>
             </tr>
@@ -77,29 +79,46 @@ export function UpdateGroup({ update, selected, onToggle }: UpdateGroupProps) {
   );
 }
 
-const REMOVED = 'text-ink-muted line-through decoration-danger';
-const INSERTED = 'underline decoration-success underline-offset-2';
+/** How a changed line is marked: seen as track changes, and read out by screen readers. */
+interface ChangeMark {
+  className: string;
+  spoken: string;
+}
+
+const REMOVED: ChangeMark = {
+  className: 'text-ink-muted line-through decoration-danger',
+  spoken: 'Removed: ',
+};
+const INSERTED: ChangeMark = {
+  className: 'underline decoration-success underline-offset-2',
+  spoken: 'Added: ',
+};
 
 interface LinesProps {
   lines: readonly string[];
   /** The lines on the other side: a line that is there too is unchanged. */
   others: readonly string[];
-  changedClassName: string;
+  /** How changed lines are marked; none while the change isn't selected. */
+  mark: ChangeMark | undefined;
 }
 
 /** One side of a change, a line per list item, with the changed lines marked. */
-function Lines({ lines, others, changedClassName }: LinesProps) {
+function Lines({ lines, others, mark }: LinesProps) {
   if (lines.length === 0) {
     return <span className="text-ink-muted italic">Empty</span>;
   }
   return (
     <ul className="flex flex-col gap-1 break-words">
-      {lines.map((line, index) => (
-        // Lines may repeat, and never move, so their position is a stable key.
-        <li key={index} className={others.includes(line) ? '' : changedClassName}>
-          {line}
-        </li>
-      ))}
+      {lines.map((line, index) => {
+        const lineMark = others.includes(line) ? undefined : mark;
+        return (
+          // Lines may repeat, and never move, so their position is a stable key.
+          <li key={index} className={lineMark?.className}>
+            {lineMark && <span className="sr-only">{lineMark.spoken}</span>}
+            {line}
+          </li>
+        );
+      })}
     </ul>
   );
 }

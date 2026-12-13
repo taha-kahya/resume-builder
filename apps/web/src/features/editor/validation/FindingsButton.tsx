@@ -29,5 +29,5 @@ function toneOf({ error, warning }: FindingCounts): string {
   if (error > 0) {
     return 'text-danger';
   }
-  return warning > 0 ? 'text-mark' : 'text-success';
+  return warning > 0 ? 'text-mark-ink' : 'text-success';
 }

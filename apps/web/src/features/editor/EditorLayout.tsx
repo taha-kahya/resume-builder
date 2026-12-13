@@ -2,6 +2,7 @@ import type { FieldPath } from '@resume-builder/core';
 import { useMemo, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { MAIN_CONTENT_ID, SkipLink } from '../../shared/ui/index.ts';
 import { EditorTopBar } from './EditorTopBar.tsx';
 import { RevisionPreviewContext, type PreviewedRevision } from './history/revision-preview.ts';
 import { RevisionPreviewNotice } from './history/RevisionPreviewNotice.tsx';
@@ -41,6 +42,7 @@ export function EditorLayout() {
     <FindingsProvider>
       <RevisionPreviewContext value={revisionPreview}>
         <div className="flex h-screen flex-col">
+          <SkipLink />
           <EditorTopBar
             autosave={autosave}
             onShowFindings={() => {
@@ -49,7 +51,11 @@ export function EditorLayout() {
           />
           {autosave.status === 'conflict' && <ConflictBanner />}
           <ProfileUpdatesNotice />
-          <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(22rem,30rem)_1fr]">
+          <main
+            id={MAIN_CONTENT_ID}
+            tabIndex={-1}
+            className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(22rem,30rem)_1fr] outline-none"
+          >
             <SectionRail selection={selection} onSelect={select} />
             <FormPanel selection={selection} onJump={jumpTo} />
             <PreviewPane
@@ -65,7 +71,7 @@ export function EditorLayout() {
                 )
               }
             />
-          </div>
+          </main>
         </div>
       </RevisionPreviewContext>
     </FindingsProvider>

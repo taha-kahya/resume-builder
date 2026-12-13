@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router';
 
 import { ApiError } from '../../shared/api/index.ts';
-import { ButtonLink, EmptyState } from '../../shared/ui/index.ts';
+import { ButtonLink, EmptyState, PageTitle } from '../../shared/ui/index.ts';
 import { documentQueryKey, editorApi } from './editor-api.ts';
 import { EditorLayout } from './EditorLayout.tsx';
 import { EditorProvider } from './state/EditorProvider.tsx';
@@ -18,18 +18,28 @@ export function EditorPage() {
   });
 
   if (document.isPending) {
-    return <p className="p-10 text-ink-muted">Opening your CV…</p>;
+    return (
+      <main className="p-10 text-ink-muted">
+        <PageTitle title="Opening your CV" />
+        Opening your CV…
+      </main>
+    );
   }
   if (document.isError) {
     const missing = document.error instanceof ApiError && document.error.status === 404;
+    const title = missing ? 'CV not found' : "Couldn't open this CV";
     return (
-      <EmptyState
-        title={missing ? 'CV not found' : "Couldn't open this CV"}
-        description={
-          missing ? 'It may have been deleted.' : 'Check your connection and reload the page.'
-        }
-        action={<ButtonLink to="/documents">Back to your CVs</ButtonLink>}
-      />
+      <main>
+        <PageTitle title={title} />
+        <EmptyState
+          level={1}
+          title={title}
+          description={
+            missing ? 'It may have been deleted.' : 'Check your connection and reload the page.'
+          }
+          action={<ButtonLink to="/documents">Back to your CVs</ButtonLink>}
+        />
+      </main>
     );
   }
   return (

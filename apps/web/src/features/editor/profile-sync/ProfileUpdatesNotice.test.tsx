@@ -88,6 +88,15 @@ describe('profile updates', () => {
     expect(positionRow.getByText('Staff Engineer')).toBeInTheDocument();
   });
 
+  it('tells screen readers which lines a selected change removes and adds', async () => {
+    await review();
+
+    const companyRow = dialog().getByRole('row', { name: /Company/ });
+    expect(companyRow).toHaveTextContent(/Removed: .+Added: Acme Inc\./);
+    // Unselected changes are not marked.
+    expect(dialog().getByRole('row', { name: /Position/ })).not.toHaveTextContent('Added:');
+  });
+
   it('saves a backup version, then applies the selected changes as one undoable step', async () => {
     const { posted } = await review();
 

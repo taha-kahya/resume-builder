@@ -17,7 +17,9 @@
   --color-accent: #2b4c7e;
   --color-accent-soft: #e3e9f2;
   --color-mark: #c8623e;
-  --color-success: #4f7a5a;
+  /* The mark as small text: darker, for AA contrast on paper and desk. */
+  --color-mark-ink: #a44d2c;
+  --color-success: #4a7455;
   --color-danger: #a8402f;
   /* Application tag swatches; a company always gets the same one. */
   --color-swatch-1: #d9c7a7;
