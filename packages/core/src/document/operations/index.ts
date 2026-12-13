@@ -8,3 +8,4 @@ export * from './entries.ts';
 export * from './fields.ts';
 export * from './overrides.ts';
 export * from './sections.ts';
+export * from './sources.ts';

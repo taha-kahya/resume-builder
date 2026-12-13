@@ -140,7 +140,7 @@ How a document entry is copied from the profile and later brought up to date ([F
 
 Values are compared, not edits, since the profile keeps no history: an overridden field that differs is listed even if the profile didn't change it, and only the user can tell whether their edit should win. That is why overridden fields start unselected (`preselectedFields`).
 
-**Applying.** The user picks fields in the review dialog. `ApplyProfileUpdatesCommand` writes the selected values, sets `source.version` to the profile's current version, and removes applied fields from `overriddenFields`. It is one undoable command, and an automatic revision is saved before it runs.
+**Applying.** The user picks fields in the review dialog. `ApplyProfileUpdatesCommand` writes the selected values and removes them from `overriddenFields`, and sets `source.version` of every reviewed part to the profile's current version, so applying with nothing selected dismisses the updates. Unselected fields are never touched. It is one undoable command, and an automatic revision is saved before it runs.
 
 ```mermaid
 stateDiagram-v2

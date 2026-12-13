@@ -1,13 +1,10 @@
 import type { EntryLocation } from '../document/operations/entries.ts';
 import type { OverridablePath } from '../document/operations/overrides.ts';
+import type { SourcedPart } from '../document/operations/sources.ts';
 
 /*
  * What detectProfileUpdates finds. See docs/architecture/data-model.md#profile-sync.
  */
-
-/** What a group of updates applies to: the personal details or one entry. */
-export type SyncTarget =
-  { readonly scope: 'personal' } | ({ readonly scope: 'entry' } & EntryLocation);
 
 /** One field whose value in the document differs from the profile's. */
 export interface FieldChange {
@@ -22,7 +19,7 @@ export interface FieldChange {
 
 /** A part of the document copied from a profile entry that has changed since. */
 export interface PendingUpdate {
-  readonly target: SyncTarget;
+  readonly target: SourcedPart;
   /** The profile's current version, which the document's source takes once applied. */
   readonly version: number;
   readonly fields: readonly FieldChange[];

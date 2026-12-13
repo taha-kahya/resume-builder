@@ -11,6 +11,7 @@ export * from './document/errors.ts';
 export * from './document/operations/index.ts';
 export type * from './document/prototype.ts';
 export * from './document/resume-document.ts';
+export * from './editor/apply-profile-updates-command.ts';
 export * from './editor/command-history.ts';
 export * from './editor/design-commands.ts';
 export type * from './editor/command.ts';

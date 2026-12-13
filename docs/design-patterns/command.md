@@ -74,6 +74,10 @@ classDiagram
         -before: DocumentContent
         -after: DocumentContent
     }
+    class ApplyProfileUpdatesCommand {
+        -parts: PartSwap[]
+        +create(doc, selection)$ ApplyProfileUpdatesCommand
+    }
     class DocumentOperations {
         <<module>>
         +setField(doc, path, value)
@@ -88,6 +92,7 @@ classDiagram
     PartUpdateCommand <|-- UpdateThemeCommand
     PartUpdateCommand <|-- SetApplicationContextCommand
     Command <|.. RestoreRevisionCommand
+    Command <|.. ApplyProfileUpdatesCommand
     CommandHistory o-- Command : past / future
     UpdateFieldCommand ..> DocumentOperations
     MoveSectionCommand ..> DocumentOperations
@@ -128,6 +133,7 @@ sequenceDiagram
 - **Merging.** `UpdateFieldCommand.mergeWith(next)` returns a combined command when `next` edits the same field within one second. The result is `before` from the first command and `after` from the last. Typing a sentence is then one undo step, not forty. `SetApplicationContextCommand` and `UpdateThemeCommand` merge the same way when the same fields change again (typing a company name, dragging the color picker). Both extend the abstract `PartUpdateCommand`, which implements execute, undo and merging once for "some fields of one part of the document"; each subclass only validates its part, names the edit and rebuilds itself when merged (`withChange`), a small Template Method. Merging only happens between two consecutive *executes*: after an undo or redo, the next edit starts a new step, so undo never reverts more than the user expects.
 - **Bounded history.** At most 100 commands are kept; the oldest are dropped.
 - **Overrides are part of the command.** Editing a field of a sourced entry also records the field in `overriddenFields`, inside the same command. Undo therefore reverts both together (see [profile sync](../architecture/data-model.md#profile-sync)).
+- **Profile updates are one command.** `ApplyProfileUpdatesCommand` takes the fields the user picked in the review: each gets the profile's value and loses its override, and every reviewed part records the profile's version. It keeps the values, overrides and versions from before, so one undo reverts the whole review.
 - **Executing a new command clears `future`.** This is standard redo semantics.
 
 ## Code location and tests
