@@ -1,6 +1,7 @@
 import { Card, EmptyState, PageHeader } from '../../shared/ui/index.ts';
 import { ENTRY_KIND_ORDER } from './entries/entry-kinds.ts';
 import { EntryKindSection } from './entries/EntryKindSection.tsx';
+import { JsonResumeActions } from './json-resume/JsonResumeActions.tsx';
 import { PersonalDetailsForm } from './PersonalDetailsForm.tsx';
 import { useProfile } from './use-profile.ts';
 
@@ -10,7 +11,10 @@ export function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Profile" />
+      <PageHeader
+        title="Profile"
+        actions={profile.data && <JsonResumeActions profile={profile.data} />}
+      />
       {profile.isPending && <p className="text-ink-muted">Loading your profile…</p>}
       {profile.isError && (
         <EmptyState

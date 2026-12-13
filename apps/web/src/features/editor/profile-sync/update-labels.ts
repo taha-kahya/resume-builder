@@ -10,8 +10,7 @@ import {
   type SourcedPart,
 } from '@resume-builder/core';
 
-import { specOf } from '../../profile/index.ts';
-import { PERSONAL_FIELD_LABELS } from '../panels/personal-labels.ts';
+import { PERSONAL_FIELD_LABELS, specOf } from '../../profile/index.ts';
 
 /** How the review names a part: "Backend Engineer", in "Experience". */
 export interface PartName {

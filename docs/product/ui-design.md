@@ -108,7 +108,7 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 
 ### Profile (`/profile`)
 
-A single readable column, like a document: personal details at the top, then one titled group per entry kind, with *Import JSON Resume* in the page header.
+A single readable column, like a document: personal details at the top, then one titled group per entry kind, with *Export JSON Resume* and *Import JSON Resume* in the page header. Importing opens a dialog: choosing a file shows what it would add (entries per kind, personal details filled in, links added, and the parts that are skipped), or every problem with its path in the file; nothing is sent until *Import*.
 
 ## Signature interactions
 

@@ -1,9 +1,11 @@
 import type {
+  JsonResume,
   NewProfileEntry,
   PersonalDetails,
   PersonalInfo,
   Profile,
   ProfileEntry,
+  ProfileImportResult,
   ProfileEntryOrder,
   ProfileEntryPatch,
 } from '@resume-builder/core';
@@ -20,4 +22,7 @@ export const profileApi = {
   deleteEntry: (id: string) => api.delete(`/profile/entries/${id}`),
   reorderEntries: (order: ProfileEntryOrder) =>
     api.put<ProfileEntry[]>('/profile/entries/order', order),
+  exportJsonResume: () => api.get<JsonResume>('/profile/json-resume'),
+  /** Posts the file's parsed JSON as it is; the server validates it again. */
+  importJsonResume: (file: unknown) => api.post<ProfileImportResult>('/profile/json-resume', file),
 };

@@ -24,7 +24,7 @@ apps/web/src/
 ├── app/                      App shell: router, providers (QueryClient, Auth), layout
 ├── features/
 │   ├── auth/                 login/register pages, session hooks, route guards
-│   ├── profile/              profile page, entry forms (entries/), JSON Resume import dialog
+│   ├── profile/              profile page, entry forms (entries/), JSON Resume import and export (json-resume/)
 │   ├── documents/            dashboard, new-CV wizard, document API hooks
 │   ├── editor/
 │   │   ├── state/            editorReducer, EditorProvider, useEditor

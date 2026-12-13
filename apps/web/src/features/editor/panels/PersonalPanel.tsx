@@ -3,7 +3,7 @@ import type { PersonalInfo } from '@resume-builder/core';
 import { CommandTextField, type CommandTextFieldProps } from '../fields/CommandTextField.tsx';
 import { FieldAnchor } from '../validation/FieldAnchor.tsx';
 import { LinksEditor } from './LinksEditor.tsx';
-import { PERSONAL_FIELD_LABELS } from './personal-labels.ts';
+import { PERSONAL_FIELD_LABELS } from '../../profile/index.ts';
 
 type TextFieldSpec = Pick<CommandTextFieldProps, 'type' | 'placeholder'> & {
   field: Exclude<keyof PersonalInfo, 'links'>;
