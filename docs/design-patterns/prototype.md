@@ -61,10 +61,10 @@ sequenceDiagram
     C->>S: duplicate(userId, id)
     S->>R: findById(userId, id)
     R-->>S: record (or NotFound)
-    S->>D: ResumeDocument.fromRecord(record)
+    S->>D: ResumeDocument.fromRecord(record, randomUUID)
     S->>D: clone()
     D-->>S: copy (new ids, "Copy of …")
-    S->>R: create(userId, copy.toRecord())
+    S->>R: create(userId, { id, title, content } of the copy)
     R-->>S: saved record
     Note over S: revisions are NOT copied
 ```
@@ -86,7 +86,7 @@ Ids are reassigned by `withNewIds(content, newId)`, the one place that knows whe
 
 ## Code location and tests
 
-`Prototype<T>` and `ResumeDocument.clone` are implemented in `core`; the API's duplicate endpoint and the UI are *planned*.
+`Prototype<T>` and `ResumeDocument.clone` are implemented in `core`, and `POST /documents/:id/duplicate` uses them (`DocumentsService.duplicate`, the client). The copy keeps the id `clone` gave it. Duplicating from the UI is *planned*.
 
 | What | Where |
 |---|---|

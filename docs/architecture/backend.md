@@ -93,7 +93,7 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 | GET | `/documents/:id` | Full document |
 | PUT | `/documents/:id` | Save `{ title, content, version }`, where `version` is the one the client last saw. Increments the version; *409 StaleWrite* if another save came first |
 | DELETE | `/documents/:id` | Delete (with its revisions) |
-| POST | `/documents/:id/duplicate` | Clone ([Prototype](../design-patterns/prototype.md)) |
+| POST | `/documents/:id/duplicate` | Clone ([Prototype](../design-patterns/prototype.md)): the stored document clones itself and the copy, "Copy of …" with new ids, is saved as a new document at version 1, without revisions. *201* with the copy |
 | GET | `/documents/:id/validation` | Run the validation chain ([Chain of Responsibility](../design-patterns/chain-of-responsibility.md)) on the stored document: `{ findings }`, each with a code, severity, message and the field it points at. The current time comes from an injected `Clock`, so date checks are testable |
 
 ### Revisions

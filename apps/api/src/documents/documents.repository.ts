@@ -1,11 +1,14 @@
 import type {
   DocumentContent,
   DocumentDetails,
+  DocumentId,
   DocumentSummary,
   SaveDocument,
 } from '@resume-builder/core';
 
 export interface DocumentDraft {
+  /** Set for a copy, which gets its id from ResumeDocument.clone; otherwise the database picks one. */
+  id?: DocumentId;
   title: string;
   content: DocumentContent;
 }

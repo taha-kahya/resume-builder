@@ -63,6 +63,14 @@ describe('document ownership (integration)', () => {
     expect(unchanged).toMatchObject({ title: "Owner's CV", version: 1 });
   });
 
+  it("can't duplicate another user's document", async () => {
+    await as(intruder, api().post(`/api/documents/${document.id}/duplicate`)).expect(404);
+
+    const list = (await as(intruder, api().get('/api/documents')).expect(200))
+      .body as DocumentSummary[];
+    expect(list).toEqual([]);
+  });
+
   it("can't validate another user's document", async () => {
     await as(intruder, api().get(`/api/documents/${document.id}/validation`)).expect(404);
   });

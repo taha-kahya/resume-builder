@@ -110,6 +110,34 @@ describe('DocumentsService', () => {
     expect(list[0]?.application).toEqual({ company: 'Acme', role: 'Intern' });
   });
 
+  describe('duplicate', () => {
+    it('saves a copy with a new identity and its own ids', async () => {
+      const entry = await profile.addEntry(userId, { kind: 'EXPERIENCE', data: anExperience() });
+      const document = await create({
+        title: 'Backend CV',
+        profileEntryIds: [entry.id],
+        application: { company: 'Spotify', role: 'Intern', notes: '' },
+      });
+
+      const copy = await service.duplicate(userId, document.id);
+
+      expect(copy).toMatchObject({ title: 'Copy of Backend CV', version: 1 });
+      expect(copy.id).not.toBe(document.id);
+      expect(copy.content.application).toEqual(document.content.application);
+      expect(copy.content.sections.map((section) => section.id)).not.toContain(
+        document.content.sections[0]?.id,
+      );
+      await expect(service.get(userId, copy.id)).resolves.toEqual(copy);
+      await expect(service.get(userId, document.id)).resolves.toEqual(document);
+    });
+
+    it("treats another user's document as missing", async () => {
+      const document = await create({ title: 'CV' }, otherUserId);
+
+      await expect(service.duplicate(userId, document.id)).rejects.toThrow(NotFoundError);
+    });
+  });
+
   describe('validate', () => {
     it('runs the validation chain on the stored document', async () => {
       await profile.updatePersonal(userId, aPersonalInfo({ email: '' }));

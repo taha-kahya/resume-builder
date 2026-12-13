@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
   createDocumentContent,
+  ResumeDocument,
   UnknownProfileEntryError,
   validateDocument,
   type DocumentDetails,
@@ -53,6 +54,17 @@ export class DocumentsService {
     const profile = await this.profile.get(userId);
     const content = buildContent(profile, options);
     return this.documents.create(userId, { title, content });
+  }
+
+  /**
+   * Copies a document to tailor it for another application. The stored document
+   * is the prototype: it clones itself (new ids, "Copy of …"), and the copy is
+   * saved as a new document. Revisions are not copied.
+   */
+  async duplicate(userId: string, documentId: string): Promise<DocumentDetails> {
+    const original = await this.get(userId, documentId);
+    const { id, title, content } = ResumeDocument.fromRecord(original, randomUUID).clone();
+    return this.documents.create(userId, { id, title, content });
   }
 
   /** Throws StaleWriteError if `save.version` is not the stored version. */

@@ -58,8 +58,8 @@ export class PrismaDocumentsRepository extends DocumentsRepository {
     return (await this.prisma.document.count({ where: { id: documentId, userId } })) > 0;
   }
 
-  async create(userId: string, { title, content }: DocumentDraft): Promise<DocumentDetails> {
-    const row = await this.prisma.document.create({ data: { userId, title, content } });
+  async create(userId: string, draft: DocumentDraft): Promise<DocumentDetails> {
+    const row = await this.prisma.document.create({ data: { ...draft, userId } });
     return toDetails(row);
   }
 

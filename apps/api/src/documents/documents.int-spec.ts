@@ -160,4 +160,24 @@ describe('document endpoints (integration)', () => {
     );
     expect(report.findings).toContainEqual(expect.objectContaining({ code: 'empty-section' }));
   });
+
+  it('duplicates a document without its revisions', async () => {
+    const document = await createDocument({
+      title: 'Backend CV',
+      application: { company: 'Spotify', role: 'Backend Intern', notes: '' },
+    });
+    await as(api().post(`/api/documents/${document.id}/revisions`))
+      .send({ kind: 'MANUAL', label: 'Sent', snapshot: document.content })
+      .expect(201);
+
+    const copy = (await as(api().post(`/api/documents/${document.id}/duplicate`)).expect(201))
+      .body as DocumentDetails;
+
+    expect(copy).toMatchObject({ title: 'Copy of Backend CV', version: 1 });
+    expect(copy.content.application).toEqual(document.content.application);
+    expect((await as(api().get(`/api/documents/${copy.id}`)).expect(200)).body).toEqual(copy);
+    expect((await as(api().get(`/api/documents/${copy.id}/revisions`)).expect(200)).body).toEqual(
+      [],
+    );
+  });
 });

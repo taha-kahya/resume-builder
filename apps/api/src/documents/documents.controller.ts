@@ -59,6 +59,14 @@ export class DocumentsController {
     return this.documents.save(user.id, documentId, save);
   }
 
+  @Post(':id/duplicate')
+  duplicate(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) documentId: string,
+  ): Promise<DocumentDetails> {
+    return this.documents.duplicate(user.id, documentId);
+  }
+
   @Get(':id/validation')
   validate(
     @CurrentUser() user: AuthenticatedUser,

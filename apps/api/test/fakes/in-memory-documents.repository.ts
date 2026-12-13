@@ -43,10 +43,10 @@ export class InMemoryDocumentsRepository extends DocumentsRepository {
     return Promise.resolve(this.owned(userId, documentId) !== undefined);
   }
 
-  create(userId: string, { title, content }: DocumentDraft): Promise<DocumentDetails> {
+  create(userId: string, { id, title, content }: DocumentDraft): Promise<DocumentDetails> {
     const now = this.tick();
     const document = {
-      id: documentIdSchema.parse(randomUUID()),
+      id: id ?? documentIdSchema.parse(randomUUID()),
       userId,
       title,
       content,
