@@ -33,6 +33,7 @@ export * from './model/profile.ts';
 export * from './model/revision.ts';
 export * from './model/text.ts';
 export * from './model/version.ts';
+export * from './profile-sync/index.ts';
 export * from './rendering/index.ts';
 export * from './validation/index.ts';
 export { assertNever } from './shared/assert-never.ts';

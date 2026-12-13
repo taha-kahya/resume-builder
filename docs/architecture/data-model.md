@@ -129,13 +129,16 @@ How a document entry is copied from the profile and later brought up to date ([F
 
 **Overriding.** When the user edits a field of that entry inside the document, the field name is added to `overriddenFields`. (This is done by the edit command, so it is undone together with the edit.)
 
-**Detecting updates.** `detectProfileUpdates(document, profile)` in `core/profile-sync` returns, for each sourced entry:
+**Detecting updates.** `detectProfileUpdates(content, profile)` in `core/profile-sync` compares the personal details and every sourced entry with the profile:
 
 | Situation | Result |
 |---|---|
 | `profileEntry.version == source.version` | up to date, nothing to show |
-| `profileEntry.version > source.version` | list of changed fields, each marked *overridden* or not |
-| profile entry no longer exists | `sourceDeleted`; the entry is left alone |
+| `profileEntry.version > source.version` and some values differ | *pending*: the differing fields, each with its current and incoming value and marked *overridden* or not |
+| newer version, but every value already matches | nothing to show |
+| profile entry no longer exists | *orphaned*; the entry is left alone |
+
+Values are compared, not edits, since the profile keeps no history: an overridden field that differs is listed even if the profile didn't change it, and only the user can tell whether their edit should win. That is why overridden fields start unselected (`preselectedFields`).
 
 **Applying.** The user picks fields in the review dialog. `ApplyProfileUpdatesCommand` writes the selected values, sets `source.version` to the profile's current version, and removes applied fields from `overriddenFields`. It is one undoable command, and an automatic revision is saved before it runs.
 
