@@ -13,7 +13,7 @@ import { NotFoundError } from '../common/domain-error.ts';
 import type { ProfileEntry as ProfileEntryRow } from '../generated/prisma/client.ts';
 import { Prisma } from '../generated/prisma/client.ts';
 import { PrismaService } from '../prisma/prisma.service.ts';
-import { ProfileRepository } from './profile.repository.ts';
+import { ProfileRepository, type ProfileImport } from './profile.repository.ts';
 
 /** Prisma's error code for "record to update or delete not found". */
 const RECORD_NOT_FOUND = 'P2025';
@@ -93,6 +93,29 @@ export class PrismaProfileRepository extends ProfileRepository {
         this.prisma.profileEntry.update({ where: { id, profile: { userId } }, data: { position } }),
       ),
     );
+  }
+
+  async importProfile(userId: string, { personal, entries }: ProfileImport): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const { id: profileId } = await tx.profile.update({
+        where: { userId },
+        data: personal === null ? {} : { personal, personalVersion: { increment: 1 } },
+        select: { id: true },
+      });
+      const counts = await tx.profileEntry.groupBy({
+        by: ['kind'],
+        where: { profileId },
+        _count: { _all: true },
+      });
+      const nextPosition = new Map(counts.map(({ kind, _count }) => [kind, _count._all]));
+      await tx.profileEntry.createMany({
+        data: entries.map(({ kind, data }) => {
+          const position = nextPosition.get(kind) ?? 0;
+          nextPosition.set(kind, position + 1);
+          return { profileId, kind, data, position };
+        }),
+      });
+    });
   }
 
   deleteEntry(userId: string, entryId: string): Promise<boolean> {

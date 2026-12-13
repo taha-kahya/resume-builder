@@ -6,6 +6,12 @@ import type {
   ProfileEntry,
 } from '@resume-builder/core';
 
+export interface ProfileImport {
+  /** The new personal details, or null to keep them. */
+  personal: PersonalInfo | null;
+  entries: readonly NewProfileEntry[];
+}
+
 /**
  * Storage for profiles and their entries. Every method is scoped by userId:
  * another user's entry behaves exactly like a missing one.
@@ -26,6 +32,11 @@ export abstract class ProfileRepository {
   ): Promise<ProfileEntry | null>;
   /** Sets the positions of the given entries to their index in `ids`. */
   abstract setPositions(userId: string, ids: readonly string[]): Promise<void>;
+  /**
+   * Appends the entries after the others of their kind and, when given, replaces the
+   * personal details (incrementing personalVersion). All of it happens, or none.
+   */
+  abstract importProfile(userId: string, changes: ProfileImport): Promise<void>;
   /** Deletes the entry and closes the gap in positions. False if not found. */
   abstract deleteEntry(userId: string, entryId: string): Promise<boolean>;
 }

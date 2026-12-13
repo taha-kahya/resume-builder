@@ -10,7 +10,7 @@ import {
   type ProfileEntry,
 } from '@resume-builder/core';
 
-import { ProfileRepository } from '../../src/profile/profile.repository.ts';
+import { ProfileRepository, type ProfileImport } from '../../src/profile/profile.repository.ts';
 
 interface StoredProfile {
   personal: PersonalInfo;
@@ -71,6 +71,15 @@ export class InMemoryProfileRepository extends ProfileRepository {
       return position === -1 ? entry : { ...entry, position };
     });
     return Promise.resolve();
+  }
+
+  async importProfile(userId: string, { personal, entries }: ProfileImport): Promise<void> {
+    if (personal !== null) {
+      await this.updatePersonal(userId, personal);
+    }
+    for (const entry of entries) {
+      await this.createEntry(userId, entry);
+    }
   }
 
   deleteEntry(userId: string, entryId: string): Promise<boolean> {

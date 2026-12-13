@@ -24,7 +24,7 @@ flowchart TD
 | `PrismaModule` | Provides the Prisma client |
 | `AuthModule` | Register, login, JWT strategy, `JwtAuthGuard`, `@CurrentUser()` decorator |
 | `UsersModule` | User lookup and creation (used by auth) |
-| `ProfileModule` | Personal details, profile entries, ordering, JSON Resume import/export |
+| `ProfileModule` | Personal details, profile entries, ordering (`ProfileService`); JSON Resume import/export (`JsonResumeService`), sharing the profile repository |
 | `DocumentsModule` | Document CRUD, duplication, validation endpoint |
 | `RevisionsModule` | Saving, listing and fetching revisions; pruning automatic revisions |
 
@@ -82,8 +82,8 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 | PATCH | `/profile/entries/:id` | Edit some fields: `{ data: { …changed fields } }`. Unknown fields are rejected; `version` is bumped if anything changed |
 | DELETE | `/profile/entries/:id` | Delete an entry; later entries of its kind move up |
 | PUT | `/profile/entries/order` | Reorder entries of one kind: `{ kind, ids }`, where `ids` lists every entry of that kind exactly once |
-| POST | `/profile/import` | Import a JSON Resume file (appends) |
-| GET | `/profile/export` | Export as JSON Resume |
+| POST | `/profile/json-resume` | Import a JSON Resume file (the body is the file): entries are appended, empty personal details are filled in, nothing is overwritten. Returns `{ profile, skipped }`, where `skipped` lists the parts of the file a profile has no place for. An invalid file is a *400* listing every problem with its path in the file (`work[1].startDate`), and nothing is imported |
+| GET | `/profile/json-resume` | Export the profile as JSON Resume |
 
 ### Documents
 | Method | Path | Description |

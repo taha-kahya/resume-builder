@@ -4,6 +4,7 @@ import { personalInfoSchema, type PersonalInfo } from '../model/personal.ts';
 import {
   newProfileEntrySchema,
   type NewProfileEntry,
+  type Profile,
   type ProfileEntryKind,
 } from '../model/profile.ts';
 import {
@@ -29,6 +30,12 @@ export interface JsonResumeImport {
   /** New entries, in file order within each kind. */
   entries: NewProfileEntry[];
   /** Parts of the file a profile has no place for, e.g. "awards" or "work[].summary". */
+  skipped: string[];
+}
+
+/** Response of POST /profile/json-resume: the updated profile and what was left out. */
+export interface ProfileImportResult {
+  profile: Profile;
   skipped: string[];
 }
 
