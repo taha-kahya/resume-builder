@@ -124,7 +124,7 @@ Pending changes are saved when the editor closes, and closing the tab with unsav
 
 - **Save version** asks the originator for a memento of the current content (`ResumeDocument.createMemento`) and posts its record to `/documents/:id/revisions`. The name is optional.
 - **Preview** fetches the revision (once; revisions never change), turns it back into a `DocumentMemento`, and shows the originator's restored content on the desk instead of the current document, with a notice and *Back to current*. Leaving the history panel ends the preview.
-- **Restore** runs a `RestoreRevisionCommand`, so it can be undone like any edit; autosave then saves the restored content.
+- **Restore** first saves the current content as an automatic revision ("Before restoring …"), then runs a `RestoreRevisionCommand`, so it can be undone like any edit; autosave then saves the restored content. If the automatic revision can't be saved, nothing is restored. `useSaveAutomaticRevision` is meant for every risky operation, such as applying profile updates later.
 - **Delete** asks for confirmation, because it can't be undone.
 
 The panel never reads a memento's content itself: it only passes mementos between the originator and the API.

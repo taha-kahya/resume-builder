@@ -117,7 +117,7 @@ describe('history panel', () => {
   });
 
   it('restores a version as an undoable edit', async () => {
-    await openHistory();
+    await openHistory({ [`POST ${revisionsPath}`]: { status: 201, body: sentToSpotifySummary } });
     const item = await version('Sent to Spotify');
 
     await userEvent.click(item.getByRole('button', { name: 'Restore' }));
@@ -143,6 +143,37 @@ describe('history panel', () => {
 
     await waitFor(() => {
       expect(deleted).toEqual([sentToSpotify.id]);
+    });
+  });
+
+  describe('before restoring', () => {
+    it('saves the current content as an automatic revision', async () => {
+      const posted: unknown[] = [];
+      await openHistory({
+        [`POST ${revisionsPath}`]: (body) => {
+          posted.push(body);
+          return { status: 201, body: { ...sentToSpotifySummary, kind: 'AUTO' } };
+        },
+      });
+
+      await userEvent.click(
+        (await version('Sent to Spotify')).getByRole('button', { name: 'Restore' }),
+      );
+
+      await screen.findByRole('button', { name: /^Undo Restore version/ });
+      expect(posted).toEqual([
+        { kind: 'AUTO', label: 'Before restoring “Sent to Spotify”', snapshot: current },
+      ]);
+    });
+
+    it("doesn't restore when the automatic revision can't be saved", async () => {
+      await openHistory({ [`POST ${revisionsPath}`]: { status: 500 } });
+      const item = await version('Sent to Spotify');
+
+      await userEvent.click(item.getByRole('button', { name: 'Restore' }));
+
+      expect(await item.findByRole('alert')).toHaveTextContent('Something went wrong');
+      expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
     });
   });
 });
