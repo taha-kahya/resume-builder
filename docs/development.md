@@ -30,14 +30,13 @@ After pulling new migrations, run `prisma migrate deploy` again. After changing 
 
 The API reads `apps/api/.env` (Node's `--env-file-if-exists`). At startup, `AppConfig` validates every variable and the app refuses to start, listing all problems, if any are missing or invalid. Code injects `AppConfig` instead of reading `process.env`.
 
-| Variable | Package | Purpose | Status |
-|---|---|---|---|
-| `DATABASE_URL` | api | PostgreSQL connection string | in use |
-| `PORT` | api | HTTP port (default `3000`) | in use |
-| `JWT_SECRET` | api | Secret for signing access tokens, at least 32 characters | in use |
-| `JWT_EXPIRES_IN` | api | Token lifetime such as `15m`, `24h` or `7d` (default `24h`) | in use |
-| `CORS_ORIGIN` | api | Allowed frontend origin | *planned* |
-| `VITE_API_URL` | web | Base URL of the API | *planned* |
+| Variable | Package | Purpose |
+|---|---|---|
+| `DATABASE_URL` | api | PostgreSQL connection string |
+| `PORT` | api | HTTP port (default `3000`) |
+| `JWT_SECRET` | api | Secret for signing access tokens, at least 32 characters |
+| `JWT_EXPIRES_IN` | api | Token lifetime such as `15m`, `24h` or `7d` (default `24h`) |
+| `VITE_API_URL` | web | Base URL of the API, read at build time (default `/api`, which Vite's dev server proxies to the API) |
 
 ## Scripts
 
@@ -116,3 +115,5 @@ A live demo is a nice-to-have. A free-tier setup that fits the architecture:
 | Database | Neon or Supabase (managed PostgreSQL) |
 
 Because PDFs are rendered in the browser ([ADR-0004](decisions/0004-client-side-pdf-rendering.md)), the API needs no special runtime.
+
+The web app calls the API at `/api` on its own origin (in development, Vite's proxy forwards it). On separate hosts, the simplest setup keeps that: a rewrite of `/api/*` to the API on the web host, which Vercel and Netlify both support. The alternative is to build the web app with `VITE_API_URL` set to the API's own domain; the API would then also need CORS, which it doesn't enable yet.

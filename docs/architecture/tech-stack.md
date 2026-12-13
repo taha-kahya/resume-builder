@@ -19,8 +19,7 @@ Every technology used, what it does in this project, and why it was chosen over 
 | **TanStack Query** **(added)** | Server state: fetching, caching, autosave mutations | Handles loading, error, retry and cache invalidation, which would otherwise be hand-written in many places. |
 | **React Router** **(added)** | Routing | Standard; supports per-route error boundaries. |
 | **dnd-kit** **(added)** | Drag-and-drop section reordering | Accessible (keyboard support), lightweight, actively maintained. |
-| **Radix UI** **(added)** | Unstyled, accessible primitives (dialog, menu, tabs, tooltip) | Accessibility handled correctly; styled with our own tokens. See [ui-design.md](../product/ui-design.md#components). |
-| **cmdk** **(added)** | Command palette (`⌘K`) | Small, accessible, purpose-built. |
+| **Radix UI** **(added)** | Unstyled, accessible dialog primitive | Accessibility handled correctly; styled with our own tokens. See [ui-design.md](../product/ui-design.md#components). |
 | **Lucide** **(added)** | Icons | Consistent thin-stroke set that matches the "Paper & Ink" style. |
 | **Fontsource** **(added)** | Self-hosted Instrument Serif, Geist, Geist Mono | No third-party font requests; versioned with the app. |
 | **React Hook Form** **(added)** | Profile and auth forms | Works directly with Zod schemas, so forms reuse `core` validation. |
@@ -39,7 +38,6 @@ Every technology used, what it does in this project, and why it was chosen over 
 | **NestJS** | REST API framework | Modules, dependency injection and guards give the backend a clear, testable structure out of the box. |
 | **@nestjs/jwt** **(added)** | Authentication | Signs and verifies JWTs, the official NestJS package for it. See [ADR-0006](../decisions/0006-simple-jwt-auth.md). |
 | **bcryptjs** **(added)** | Password hashing | bcrypt: slow-by-design hashing, the established choice for passwords. The pure-JavaScript implementation needs no native build. |
-| **@nestjs/swagger** **(added)** | Generated API docs at `/api/docs` | Keeps the endpoint reference in sync with the code automatically. |
 
 ## Data
 

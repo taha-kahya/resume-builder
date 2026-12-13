@@ -54,7 +54,7 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 - **Spacing:** a 4 px base scale (Tailwind default).
 - **Radius:** 6 px (`rounded-control`) for inputs and buttons, 10 px (`rounded-card`) for cards and dialogs. The CV sheet has square corners, because it's paper.
 - **Borders:** 1 px `rule`. Most separation comes from borders and space, not shadows.
-- **Shadows:** only two. `shadow-sheet` gives the CV page a soft, layered paper shadow; `shadow-float` is for popovers, dialogs and the command palette.
+- **Shadows:** only two. `shadow-sheet` gives the CV page a soft, layered paper shadow; `shadow-float` is for dialogs, floating actions and a section while it is dragged.
 - **Icons:** Lucide, 1.5 px stroke, 16–20 px.
 
 ## Screens
@@ -63,25 +63,25 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Resume Builder         Documents   Profile         ⌘K   (TK) │
+│ Resume Builder   Documents   Profile        you@… Log out   │
 ├──────────────────────────────────────────────────────────────┤
 │  Your CVs                                      [ + New CV ]  │
 │                                                              │
-│  ┌────────┐   ┌────────┐   ┌────────┐   ┌ ─ ─ ─ ─┐           │
-│  │▔▔▔▔▔▔▔▔│   │▔▔▔▔▔▔▔▔│   │▔▔▔▔▔▔▔▔│     + New            │
-│  │ ═══    │   │ ═══    │   │ ═══    │   │        │           │
-│  │ ────── │   │ ────── │   │ ────── │                       │
-│  └────────┘   └────────┘   └────────┘   └ ─ ─ ─ ─┘           │
+│  ┌────────┐   ┌────────┐   ┌────────┐                        │
+│  │▔▔▔▔▔▔▔▔│   │▔▔▔▔▔▔▔▔│   │▔▔▔▔▔▔▔▔│                        │
+│  │ ═══    │   │ ═══    │   │ ═══    │                        │
+│  │ ────── │   │ ────── │   │ ────── │                        │
+│  └────────┘   └────────┘   └────────┘                        │
 │  Backend CV   Data CV      General                           │
 │  ● Spotify ·  ● Google ·   edited 3d ago                     │
 │    Backend      Data Eng.                                    │
-│  edited 2h    ⚑ 2 issues                                     │
+│  edited 2h    edited 1d                                      │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- A grid of **paper thumbnails**, with title, application tag, last-edited time and a validation badge.
+- A grid of **paper thumbnails**, with title, application tag and last-edited time.
 - Hovering (or keyboard focus) lifts the sheet slightly and reveals *Duplicate* and *Delete* on the sheet's corner, so they never take room from the title; the title and the sheet open the CV. On touch screens the actions are always visible.
-- Until real renders exist, the thumbnail is a stylized sheet with the title and a text outline in the document's layout.
+- The thumbnail is a stylized sheet with the title and a text outline in the document's layout (one or two columns), not a render of the CV.
 
 ### Editor (`/documents/:id`)
 
@@ -92,12 +92,12 @@ Fonts are self-hosted (Fontsource), so there are no requests to third-party font
 │ Sections │ Experience       │                                │
 │ ≡ Summary│ ┌──────────────┐ │      ┌──────────────────┐      │
 │ ≡ Exper. │ │ Company      │ │      │ TAHA KAHYA       │      │
-│ ≡ Educ.  │ │ Position     │ │      │ ──────────────── │  ⌐   │
+│ ≡ Educ.  │ │ Position     │ │      │ ──────────────── │      │
 │ ≡ Proj.  │ │ Highlights   │ │      │ Experience       │      │
 │ ≡ Skills │ └──────────────┘ │      │ ...              │      │
 │          │                  │      └──────────────────┘      │
 │ Design   │                  │            page 1 / 1          │
-│ History  │                  │      ◦────◦──────◦────●        │
+│ History  │                  │                                │
 └──────────┴──────────────────┴────────────────────────────────┘
    rail          form panel            desk with the sheet
 ```
@@ -113,34 +113,29 @@ A single readable column, like a document: personal details at the top, then one
 
 ## Signature interactions
 
-These five interactions give the app its own character. Each is tied to a feature and has a simpler fallback, so a technical obstacle never blocks the feature itself.
+These interactions give the app its own character. Each is tied to a feature and was designed with a simpler fallback, so a technical obstacle never blocks the feature itself. The last column says which version the app has.
 
-| Interaction | Feature | Full version | Fallback |
-|---|---|---|---|
-| **Proofreader's marks** | [F11 Validation](features.md#f11-validation-) | Terracotta marks in the margin next to the affected section on the preview sheet; clicking one jumps to the field | Findings panel, plus a mark on each affected section in the rail and on the field itself |
-| **History timeline** | [F9 Version history](features.md#f9-drafts-and-version-history-) | A horizontal timeline under the sheet; dragging along it previews each revision on the sheet | A revision list; selecting one previews it |
-| **Track changes** | [F10 Profile updates](features.md#f10-profile-based-updates-) | Changes from the profile appear inline: insertions underlined in `success`, removals struck through in `danger` | A before/after table per field, with the same marks on the lines that change |
-| **Paper thumbnails** | [F9 Dashboard](features.md#f9-drafts-and-version-history-) | A small render of each CV's real first page | A stylized sheet showing title and section outline |
-| **Command palette** (`⌘K`) | [F8](features.md#f8-undo-and-redo-) and all editor actions | Search any action: "Add experience", "Switch to two-column", "Save version" | — (always built; it is a small component) |
+| Interaction | Feature | Full version | Fallback | Built |
+|---|---|---|---|---|
+| **Proofreader's marks** | [F11 Validation](features.md#f11-validation-) | Terracotta marks in the margin next to the affected section on the preview sheet; clicking one jumps to the field | Findings panel, plus a mark on each affected section in the rail and on the field itself | Fallback |
+| **History timeline** | [F9 Version history](features.md#f9-drafts-and-version-history-) | A horizontal timeline under the sheet; dragging along it previews each revision on the sheet | A revision list; selecting one previews it | Fallback |
+| **Track changes** | [F10 Profile updates](features.md#f10-profile-based-updates-) | Changes from the profile appear inline in the CV: insertions underlined in `success`, removals struck through in `danger` | A before/after table per field, with the same marks on the lines that change | Fallback |
+| **Paper thumbnails** | [F9 Dashboard](features.md#f9-drafts-and-version-history-) | A small render of each CV's real first page, cached per document version | A stylized sheet showing title and section outline | Fallback |
+| **Command palette** (`⌘K`) | [F8](features.md#f8-undo-and-redo-) and all editor actions | Search any action: "Add experience", "Switch to two-column", "Save version" | none | Not built |
 
-**Feasibility notes**
-- **Proofreader's marks:** the preview is a PDF, so exact field positions on the page aren't available. Marks are aligned to **sections**, using the section order in the `RenderTree`, not to individual lines.
-- **Thumbnails** are rendered once and cached per document version, never on every dashboard load.
+**Feasibility note:** the preview is a PDF, so exact field positions on the page aren't available. Full proofreader's marks would be aligned to **sections**, using the section order in the `RenderTree`, not to individual lines.
 
 ## Components
 
-Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), styled with Tailwind using the tokens above. Command palette: **cmdk**. These live in `apps/web/src/shared/ui`. Components marked *(planned)* are added with the first feature that needs them.
+Styled with Tailwind using the tokens above; the modal dialog is built on **Radix UI**, which handles focus and keyboard behaviour. These live in [`apps/web/src/shared/ui`](../../apps/web/src/shared/ui/).
 
 | Component | Notes |
 |---|---|
 | Button | Primary (`accent` fill), secondary (border), ghost, danger. One primary button per view. |
-| TextField, TextArea, DateField | Label above, help or error text below (shared `Field` wrapper). DateField *(planned)*: the `YYYY-MM` date field has a "present" toggle. |
+| TextField, TextArea, LinesField, TagsField, PeriodField | Label above, help or error text below (shared `Field` wrapper). LinesField: one item per line; TagsField: comma-separated; PeriodField: start and end month with a "Present" toggle. |
 | Card, Sheet | `paper` background; Sheet is the CV page with `shadow-sheet` |
 | Tag | Application swatch + text; the swatch comes from a hash of the company name |
 | Dialog | Radix: a title, one sentence of description, a scrolling body and the actions at the bottom; `shadow-float` |
-| Popover, Tooltip, Tabs, Menu *(planned)* | Radix |
-| Toast *(planned)* | Bottom-center, short, for "Saved version", "Copied", errors |
-| CommandPalette *(planned)* | cmdk, opened with `⌘K` / `Ctrl+K` |
 | EmptyState, LoadingState, ErrorState | Serif headline, one sentence, one action. LoadingState: a small spinner and what is loading. ErrorState: what failed and *Try again*. `QueryState` picks one of them for a query. |
 | IconButton, InlineConfirm | Icon-only ghost button with a label; in-place "Delete this…?" confirmation instead of a dialog |
 

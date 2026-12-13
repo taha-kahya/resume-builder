@@ -51,6 +51,6 @@ Architecture Decision Records: why things are the way they are. See the [ADR ind
 ## Conventions for these docs
 
 - **Diagrams** are written in [Mermaid](https://mermaid.js.org/) so GitHub renders them and they live next to the text.
-- ***(planned)*** marks something designed but not built yet. Code paths become links once the files exist.
+- **Code paths are links** to the files in this repository. Ideas that were designed but not built are listed as such (e.g. the stretch features in [features.md](product/features.md#stretch)), never described as if they existed.
 - **Each fact lives in one place.** For example, the endpoint list lives only in [backend.md](architecture/backend.md), and other docs link to it.
 - **Terminology** follows the [glossary](product/overview.md#glossary). "CV" and "resume" mean the same thing; in code the entity is called a **document**.

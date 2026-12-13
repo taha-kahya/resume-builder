@@ -3,7 +3,6 @@
 A web-based CV builder. You keep **one reusable profile** (education, experience, projects, skills, contact details) and build **many CVs** from it, each tailored to a different application. Templates, live preview, PDF export, version history and validation are included.
 
 > CS442 Term Project · Ahmet Taha Kahya
-> Status: **design phase.** The documentation describes the planned system; items marked *(planned)* do not exist in code yet.
 
 ## Features
 
@@ -30,7 +29,7 @@ A web-based CV builder. You keep **one reusable profile** (education, experience
 | Backend | NestJS on Node.js, REST, JWT auth |
 | Data | PostgreSQL, Prisma ORM |
 | Shared domain | `packages/core`: framework-free TypeScript + Zod |
-| Testing | Vitest (core, web), Jest (api), Playwright (end-to-end) |
+| Testing | Vitest (core, web), Jest (api), Playwright and axe (end-to-end, accessibility) |
 | Tooling | pnpm workspaces, ESLint, Prettier, Docker Compose, GitHub Actions |
 
 Details and rationale: [docs/architecture/tech-stack.md](docs/architecture/tech-stack.md).
@@ -48,9 +47,9 @@ Six Gang of Four patterns form the core of the design. Each has its own document
 | [Adapter](docs/design-patterns/adapter.md) | Isolating the PDF library from the document model |
 | [Chain of Responsibility](docs/design-patterns/chain-of-responsibility.md) | Document validation |
 
-Overview of how they work together: [docs/design-patterns/README.md](docs/design-patterns/README.md).
+Overview of how they work together, plus two supporting patterns (Template Method, Observer): [docs/design-patterns/README.md](docs/design-patterns/README.md).
 
-## Repository structure *(planned)*
+## Repository structure
 
 ```
 apps/
@@ -62,9 +61,32 @@ e2e/          Playwright tests of the main user flows
 docs/         Product, architecture, design patterns, decisions
 ```
 
-## Getting started
+## Quick start
 
-*Will be filled in once the codebase is set up.* See [docs/development.md](docs/development.md).
+You need Node.js 22.13+ (pinned in `.nvmrc`), pnpm through Corepack, and Docker for PostgreSQL.
+
+```bash
+nvm use                                     # Node version from .nvmrc
+corepack enable                             # provides the pinned pnpm
+pnpm install
+cp apps/api/.env.example apps/api/.env      # defaults match compose.yaml
+docker compose up -d                        # PostgreSQL on localhost:5433
+pnpm --filter @resume-builder/api prisma migrate deploy
+pnpm dev                                    # web on :5173, api on :3000
+```
+
+Open <http://localhost:5173>, create an account, and fill in your profile, by hand or by importing a [JSON Resume](https://jsonresume.org/schema) file. Then create a CV from it with *New CV*.
+
+### Checks
+
+```bash
+pnpm lint && pnpm typecheck
+pnpm test                                   # unit and integration tests (needs the database)
+pnpm --filter @resume-builder/e2e exec playwright install chromium   # once
+pnpm test:e2e                               # end-to-end and accessibility tests in a browser
+```
+
+CI runs all of them on every push to `main`. Details, scripts and environment variables: [docs/development.md](docs/development.md).
 
 ## Documentation
 

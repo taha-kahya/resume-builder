@@ -1,6 +1,6 @@
 # Frontend
 
-Structure of `apps/web` *(planned)*: routes, folder layout, how editor state works, and the preview/export pipeline.
+Structure of `apps/web`: routes, folder layout, how editor state works, and the preview/export pipeline.
 
 ## Routes
 

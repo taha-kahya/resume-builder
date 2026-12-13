@@ -88,8 +88,8 @@ Every feature, with a user story, behaviour and acceptance criteria. Terms follo
 
 **Story:** As a user, I want to download my CV as a PDF.
 
-- "Export PDF" runs validation first. If there are findings, it shows them and offers *Fix* or *Export anyway*.
-- File name: `<Full Name> - <Company or title>.pdf`.
+- "Export PDF" uses the validation findings. With errors, it asks first and offers *Review* (opens the findings) or *Export anyway*; warnings alone don't interrupt.
+- The file is named after the CV's title, e.g. `Backend CV.pdf`.
 
 **Acceptance criteria**
 - Text in the PDF is selectable (real text, not an image).
@@ -113,7 +113,7 @@ Pattern: [Command](../design-patterns/command.md).
 
 **Story:** As a user, I want to keep several CVs and go back to earlier versions of one.
 
-- **Dashboard** lists all documents with title, application context, last-edited time and a validation badge.
+- **Dashboard** lists all documents with title, application context and last-edited time.
 - **Autosave:** changes are saved automatically a few seconds after editing stops.
 - **Revisions:**
   - *Save version*, with an optional label (e.g. "Sent to Spotify").
@@ -184,7 +184,7 @@ Pattern: [Prototype](../design-patterns/prototype.md).
 
 **Acceptance criteria**
 - An invalid file is rejected with a list of what's wrong; nothing is partially imported.
-- Exporting and re-importing into an empty profile yields an equivalent profile.
+- Exporting and re-importing into an empty profile yields an equivalent profile, except for one case the format can't express ([details](../architecture/data-model.md#json-resume-mapping)).
 
 ---
 

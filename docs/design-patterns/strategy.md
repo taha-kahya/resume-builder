@@ -13,7 +13,7 @@ Without Strategy, layout logic turns into `if (layout === 'two-column') … else
 | GoF role | Our class | Responsibility |
 |---|---|---|
 | **Strategy** | `LayoutStrategy` interface | `arrange(content): RenderNode[]`: the page body for resolved content |
-| **ConcreteStrategy** | `SingleColumnLayout`, `TwoColumnLayout` (later: `CompactLayout`) | Decide where each section goes on the page |
+| **ConcreteStrategy** | `SingleColumnLayout`, `TwoColumnLayout` (a new layout is one more class, registered in `default-layouts.ts`) | Decide where each section goes on the page |
 | **Context** | `RenderPipeline` | Resolves placeholders, removes hidden and empty sections, looks up the strategy for `content.layout.id` in the `LayoutRegistry`, delegates to it and wraps the result in a `RenderTree` |
 
 Shared building blocks (`layout/section-blocks.ts`: `buildSectionBlock`, `buildNameBlock`, `buildContactBlock`, i.e. how one experience entry or skill group becomes render nodes) are used by every layout. Each entry kind has one builder in a typed lookup map, so a new section kind is a compile error until it has one. A strategy decides **placement**; it doesn't duplicate how sections are rendered.

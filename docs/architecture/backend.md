@@ -1,6 +1,6 @@
 # Backend
 
-Structure of `apps/api` *(planned)*: modules, layering, authentication, authorization, and the REST endpoint reference.
+Structure of `apps/api`: modules, layering, authentication, authorization, and the REST endpoint reference.
 
 ## Modules
 
@@ -33,7 +33,7 @@ flowchart TD
 Each feature module follows the same three layers:
 
 ```
-Controller  → HTTP only: routes, parsing, status codes, Swagger annotations
+Controller  → HTTP only: routes, parsing (Zod pipes), status codes
 Service     → use cases and business rules; calls core for domain logic
 Repository  → the only layer that touches Prisma; every query is scoped by userId
 ```
@@ -64,7 +64,7 @@ Saving a document puts the expected version in the same `where` clause (`update(
 
 ## Endpoints
 
-All routes are prefixed with `/api`. The full request and response schemas are in the generated Swagger docs at `/api/docs` *(planned)*.
+All routes are prefixed with `/api`. Request bodies are validated with the Zod schemas from `core`, so these schemas are also the reference for each body's shape.
 
 ### Auth
 | Method | Path | Description |
@@ -88,7 +88,7 @@ All routes are prefixed with `/api`. The full request and response schemas are i
 ### Documents
 | Method | Path | Description |
 |---|---|---|
-| GET | `/documents` | List, most recently changed first (summary: id, title, company and role, layout, updatedAt; finding counts *planned*) |
+| GET | `/documents` | List, most recently changed first (summary: id, title, company and role, layout, updatedAt) |
 | POST | `/documents` | Create: `{ title, layout?, profileEntryIds?, application? }`. Copies the personal details and the selected entries from the profile (`createDocumentContent` in `core`); an id not in the user's profile is a *400* |
 | GET | `/documents/:id` | Full document |
 | PUT | `/documents/:id` | Save `{ title, content, version }`, where `version` is the one the client last saw. Increments the version; *409 StaleWrite* if another save came first |
