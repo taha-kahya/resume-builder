@@ -33,6 +33,7 @@ export * from './model/personal.ts';
 export * from './model/profile.ts';
 export * from './model/revision.ts';
 export * from './model/text.ts';
+export * from './json-resume/index.ts';
 export * from './model/version.ts';
 export * from './profile-sync/index.ts';
 export * from './rendering/index.ts';

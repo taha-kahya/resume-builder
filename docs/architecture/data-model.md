@@ -167,13 +167,20 @@ The same mechanism applies to `personal` (versioned by `Profile.personalVersion`
 
 ([F13](../product/features.md#f13-json-resume-import--export-))
 
+`core/json-resume` maps a profile to and from [JSON Resume](https://jsonresume.org/schema). Each entry kind has one mapping object that converts both ways and names its fields in the file, so import problems point into the file.
+
 | JSON Resume | Profile |
 |---|---|
-| `basics` (name, label, email, phone, url, location, profiles) | `personal` (fullName, headline, email, phone, links, location) |
-| `work[]` | `EXPERIENCE` entries |
-| `education[]` | `EDUCATION` entries |
-| `projects[]` | `PROJECT` entries |
-| `skills[]` (name, keywords) | `SKILL_GROUP` entries |
-| other sections (awards, languages…) | ignored; listed in the import preview as "not imported" |
+| `basics`: `name`, `label`, `email`, `phone` | `personal`: `fullName`, `headline`, `email`, `phone` |
+| `basics.location`: `city`, `region`, `countryCode` | `location`, joined with ", " (the street address only when there are no parts); exported as city and region, split at the first ", " |
+| `basics.url`, `basics.profiles[]` (`network`, `url`) | `links`: the website as "Website", then each profile that has a URL; exported as profiles |
+| `work[]`: `name`, `position`, `location`, `highlights` | `EXPERIENCE`: `company`, `position`, `location`, `highlights` |
+| `education[]`: `institution`, `studyType`, `area`, `score`, `courses` | `EDUCATION`: `institution`, `degree`, `field`, `gpa`, `highlights` |
+| `projects[]`: `name`, `roles`, `url`, `description`, `highlights`, `keywords` | `PROJECT`: `name`, `role` (roles joined with ", "), `url`, `description`, `highlights`, `technologies` |
+| `skills[]`: `name`, `keywords` | `SKILL_GROUP`: `name`, `skills` |
+| `startDate`, `endDate` | `period`: `YYYY-MM-DD` and `YYYY-MM` become `YYYY-MM`, a year alone becomes its January; a missing end after a start means *present*. Exports leave out an open end. |
+| anything else (`basics.summary`, `work[].summary`, `awards`, `languages`…) | not imported; listed in the import preview as skipped |
 
-The mapping is pure functions in `core/json-resume`, validated with a Zod schema of the JSON Resume format, and tested by round-tripping.
+**Import** (`parseJsonResume`) checks the file and every mapped value against the profile schemas, and returns either the whole import or every problem with its path (`work[1].startDate: must be a YYYY-MM date`), so a file is never imported in part. Entries are appended. Personal details never overwrite: `fillPersonalInfo` fills only empty fields and adds links whose URL isn't there yet.
+
+**Export** (`toJsonResume`) writes the profile in profile order and leaves out empty fields. Importing an export into an empty profile gives the same profile, with one exception the format can't express: a period with a start and no end yet comes back as ongoing (*present*).
