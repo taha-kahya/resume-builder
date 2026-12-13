@@ -12,6 +12,7 @@
     "dev": "pnpm --filter @resume-builder/core build && pnpm --recursive --parallel --if-present run dev",
     "build": "pnpm --recursive --if-present run build",
     "test": "pnpm --recursive --if-present run test",
+    "test:e2e": "pnpm --filter @resume-builder/e2e test:e2e",
     "typecheck": "pnpm --recursive --if-present run typecheck",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

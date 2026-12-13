@@ -94,7 +94,7 @@ Names say *what* something is in domain terms (`documentEntry`, not `item2` or `
 
 ## Testing
 
-- **What to test:** all of `core` thoroughly (it holds the patterns and rules), services and repositories in the API, and component behaviour in the web app.
+- **What to test:** all of `core` thoroughly (it holds the patterns and rules), services and repositories in the API, and component behaviour in the web app. A few end-to-end tests cover the main user flows across all of them; edge cases belong in the faster tests below them.
 - **Test names describe behaviour:** `it('keeps overridden fields when applying profile updates')`.
 - **Arrange–Act–Assert** structure; one behaviour per test.
 - **Deterministic:** time and ids are injected; no real network in unit tests.
@@ -109,7 +109,7 @@ Names say *what* something is in domain terms (`documentEntry`, not `item2` or `
 | TypeScript (strict) | Types, exhaustiveness, null safety |
 | ESLint | `no-explicit-any`, `no-non-null-assertion`, `import-x/no-cycle`, package boundaries, `complexity` and `max-depth` limits, React hooks rules |
 | Prettier | Formatting; no style debates in review |
-| CI (GitHub Actions) | `lint`, `typecheck` and `test` run on every push to `main` |
+| CI (GitHub Actions) | `lint`, `typecheck`, `test`, `build` and the end-to-end tests run on every push to `main` |
 
 ## Review checklist
 

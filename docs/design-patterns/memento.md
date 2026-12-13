@@ -82,7 +82,7 @@ sequenceDiagram
 
 ## Code location and tests
 
-`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`, the API's `RevisionsService` stores them (`/documents/:id/revisions`), and the editor's history panel saves, previews and restores them ([frontend](../architecture/frontend.md#history)). Before a restore, the current content is saved as an automatic revision; applying profile updates will do the same (*planned*, Phase 6).
+`DocumentMemento`, `ResumeDocument.createMemento`/`restore` and `RestoreRevisionCommand` are implemented in `core`, the API's `RevisionsService` stores them (`/documents/:id/revisions`), and the editor's history panel saves, previews and restores them ([frontend](../architecture/frontend.md#history)). Before a restore, and before applying profile updates ([frontend](../architecture/frontend.md#profile-updates)), the current content is saved as an automatic revision.
 
 | What | Where |
 |---|---|

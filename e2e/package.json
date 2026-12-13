@@ -1,0 +1,16 @@
+{
+  "name": "@resume-builder/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "End-to-end tests: the web app and the API together, in a real browser.",
+  "type": "module",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "typescript": "catalog:"
+  }
+}

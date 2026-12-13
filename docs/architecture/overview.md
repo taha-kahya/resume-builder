@@ -26,7 +26,7 @@ flowchart LR
 
 ## Monorepo layout
 
-A pnpm workspace with two apps and one shared package ([ADR-0001](../decisions/0001-monorepo-with-shared-core.md)):
+A pnpm workspace with two apps, one shared package and the end-to-end tests ([ADR-0001](../decisions/0001-monorepo-with-shared-core.md)):
 
 ```
 resume-builder/
@@ -35,6 +35,7 @@ resume-builder/
 │   └── api/                 NestJS backend
 ├── packages/
 │   └── core/                @resume-builder/core: shared, framework-free domain
+├── e2e/                     Playwright tests of web and api together
 ├── docs/
 ├── compose.yaml             PostgreSQL for local development
 ├── pnpm-workspace.yaml

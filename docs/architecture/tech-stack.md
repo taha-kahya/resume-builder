@@ -61,6 +61,7 @@ Every technology used, what it does in this project, and why it was chosen over 
 | **Vitest** | Tests for `core` and `web` | Native to Vite, fast, Jest-compatible API. |
 | **React Testing Library** **(added)** | Component tests | Tests behaviour the way a user interacts, not implementation details. |
 | **Jest** + **Supertest** | Tests for `api` | NestJS's default test setup; Supertest for HTTP-level tests. |
+| **Playwright** **(added)** | End-to-end tests in `e2e/` | Drives a real browser against the real API and database, which the PDF preview, downloads and dialogs need; locators by role and label, like React Testing Library. |
 
 ## Tooling and infrastructure
 
@@ -69,5 +70,5 @@ Every technology used, what it does in this project, and why it was chosen over 
 | **pnpm workspaces** **(added)** | Monorepo package management | Links `core` into both apps without publishing it; fast, disk-efficient. See [ADR-0001](../decisions/0001-monorepo-with-shared-core.md). |
 | **ESLint + Prettier** **(added)** | Linting and formatting | Enforces the rules in [code-quality.md](../code-quality.md) automatically, including module boundaries. |
 | **Docker + Docker Compose** | Local PostgreSQL | Everyone gets the same database version with one command. |
-| **GitHub Actions** **(added)** | CI: lint, typecheck, test on every push/PR | Keeps `main` always green. |
+| **GitHub Actions** **(added)** | CI: lint, typecheck, test and end-to-end tests on every push | Keeps `main` always green. |
 | **Git + GitHub** | Version control | — |

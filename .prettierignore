@@ -2,6 +2,8 @@ pnpm-lock.yaml
 **/dist
 **/build
 **/coverage
+**/test-results
+**/playwright-report
 **/generated
 
 # Docs are written by hand; table alignment rewrites would make diffs noisy.

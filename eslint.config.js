@@ -149,6 +149,22 @@ export default defineConfig(
   },
 
   {
+    files: ['e2e/**'],
+    languageOptions: { globals: globals.node },
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: forbid(
+            ['@resume-builder/*'],
+            'End-to-end tests use the app like a user does: through the browser and HTTP.',
+          ),
+        },
+      ],
+    },
+  },
+
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite()],
     languageOptions: { globals: globals.browser },

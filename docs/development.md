@@ -48,6 +48,7 @@ Run from the repository root:
 | `pnpm dev` | Build `core` once, then run core, web and api in watch mode |
 | `pnpm build` | Build all packages (core first, since the API build uses its output) |
 | `pnpm test` | Run all tests (Vitest for core and web, Jest for api). The API's integration tests need the database running (`docker compose up -d`). |
+| `pnpm test:e2e` | Run the [end-to-end tests](#end-to-end-tests) in a browser |
 | `pnpm lint` / `pnpm lint:fix` | ESLint across the workspace, including the package boundary rules |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
 | `pnpm format` / `pnpm format:check` | Prettier (Markdown is excluded) |
@@ -66,6 +67,19 @@ The API's Jest config has two projects:
 | `integration` | `*.int-spec.ts` | PostgreSQL |
 
 Integration tests use a separate database, `resume_builder_test`, in the same container (override with `TEST_DATABASE_URL`). Before they run, `prisma migrate deploy` creates it if needed and applies pending migrations; it never deletes data. Each test creates its own uniquely named data, so tests don't need an empty database and can run in parallel.
+
+### End-to-end tests
+
+`e2e/` holds [Playwright](https://playwright.dev) tests of the main user flows: registering and logging in, filling in the profile and creating a CV, editing with autosave and undo, PDF export, restoring a version, duplicating, reviewing profile updates, and JSON Resume import and export. They drive Chromium against the real web app, API and database.
+
+```bash
+pnpm --filter @resume-builder/e2e exec playwright install chromium   # once
+pnpm test:e2e
+```
+
+If `pnpm dev` is running, the tests use those servers. Otherwise Playwright starts the API (`pnpm start`, so build first with `pnpm build`) and the web dev server itself. Each test registers its own `e2e-…@example.com` account through the API, so tests run in parallel and need no empty database; they do leave those accounts in the development database.
+
+Tests find elements by role and label, as users and screen readers do. Shared steps live in `e2e/support/`: the `account` fixture (a new account with the page logged in), sample data that is created through the API, and `EditorPage`, a page object for the editor.
 
 ## Git workflow
 
@@ -86,7 +100,10 @@ This is a single-developer project, so there are no feature branches or pull req
 
 ## Continuous integration
 
-GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs on every push to `main`: install → `lint` → `format:check` → `typecheck` → `test` → `build`, with a PostgreSQL service container for the API's integration tests.
+GitHub Actions ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs two jobs on every push to `main`:
+
+- **check:** install → `lint` → `format:check` → `typecheck` → `test` → `build`, with a PostgreSQL service container for the API's integration tests.
+- **e2e:** builds the API, migrates a fresh database and runs the end-to-end tests. When a test fails, its trace and screenshot are uploaded as the `playwright-report` artifact.
 
 ## Deployment (optional)
 

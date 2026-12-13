@@ -30,7 +30,7 @@ A web-based CV builder. You keep **one reusable profile** (education, experience
 | Backend | NestJS on Node.js, REST, JWT auth |
 | Data | PostgreSQL, Prisma ORM |
 | Shared domain | `packages/core`: framework-free TypeScript + Zod |
-| Testing | Vitest (core, web), Jest (api) |
+| Testing | Vitest (core, web), Jest (api), Playwright (end-to-end) |
 | Tooling | pnpm workspaces, ESLint, Prettier, Docker Compose, GitHub Actions |
 
 Details and rationale: [docs/architecture/tech-stack.md](docs/architecture/tech-stack.md).
@@ -58,6 +58,7 @@ apps/
   api/        NestJS REST API (auth, profile, documents, revisions)
 packages/
   core/       Shared domain: document model, schemas, commands, validation, layouts
+e2e/          Playwright tests of the main user flows
 docs/         Product, architecture, design patterns, decisions
 ```
 

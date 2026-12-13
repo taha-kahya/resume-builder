@@ -52,3 +52,50 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A fresh database for the API that the browser tests talk to.
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: resume
+          POSTGRES_PASSWORD: resume
+          POSTGRES_DB: resume_builder_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U resume -d resume_builder_e2e"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://resume:resume@localhost:5432/resume_builder_e2e
+      JWT_SECRET: ci-only-secret-for-end-to-end-tests-0123456789
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      # The API and the core package it loads; Playwright starts both servers itself.
+      - run: pnpm --filter "@resume-builder/api..." build
+      - run: pnpm --filter @resume-builder/api prisma migrate deploy
+      - run: pnpm --filter @resume-builder/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+      # Traces and screenshots of failed tests, viewable with `playwright show-trace`.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          retention-days: 7
