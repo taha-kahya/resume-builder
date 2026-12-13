@@ -1,3 +1,4 @@
+import { Button, LoadingState } from '../../../shared/ui/index.ts';
 import { RevisionItem } from './RevisionItem.tsx';
 import { SaveVersionForm } from './SaveVersionForm.tsx';
 import { useRevisions } from './use-revisions.ts';
@@ -17,13 +18,21 @@ function RevisionList() {
   const revisions = useRevisions();
 
   if (revisions.isPending) {
-    return <p className="text-ink-muted">Loading versions…</p>;
+    return <LoadingState label="Loading versions…" className="justify-start py-0" />;
   }
   if (revisions.isError) {
     return (
-      <p role="alert" className="text-danger">
-        Couldn't load the versions.
-      </p>
+      <div role="alert" className="flex items-center gap-3">
+        <span className="text-danger">Couldn't load the versions.</span>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            void revisions.refetch();
+          }}
+        >
+          Try again
+        </Button>
+      </div>
     );
   }
   if (revisions.data.length === 0) {

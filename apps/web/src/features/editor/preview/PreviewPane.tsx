@@ -1,7 +1,7 @@
 import type { DocumentContent } from '@resume-builder/core';
 import { useState, type ReactNode } from 'react';
 
-import { Sheet } from '../../../shared/ui/index.ts';
+import { LoadingState, Sheet } from '../../../shared/ui/index.ts';
 import { PageCanvas } from './PageCanvas.tsx';
 import { PreviewToolbar } from './PreviewToolbar.tsx';
 import { usePdfPages } from './use-pdf-pages.ts';
@@ -35,7 +35,15 @@ export function PreviewPane({ content, notice }: PreviewPaneProps) {
       <div className="mt-6 flex flex-col items-center gap-6">
         {pages === undefined ? (
           // Same size as the page that will replace it, so nothing jumps.
-          <Sheet aria-label="Preparing preview" style={{ width: A4_WIDTH_PX * zoom }} />
+          <Sheet className="flex items-center justify-center" style={{ width: A4_WIDTH_PX * zoom }}>
+            {failed ? (
+              <p role="alert" className="max-w-64 text-center text-danger">
+                Couldn't show the preview. It tries again when you next edit the CV.
+              </p>
+            ) : (
+              <LoadingState label="Preparing preview…" />
+            )}
+          </Sheet>
         ) : (
           Array.from({ length: pages.count }, (_, index) => (
             <PageCanvas key={index} pages={pages} index={index} zoom={zoom} />

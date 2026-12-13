@@ -56,6 +56,18 @@ test.describe('the CV editor', () => {
     await expect(editor.field('Full name')).toHaveValue(SAMPLE_PERSONAL.fullName);
   });
 
+  test('asks for a wider screen instead of squeezing the editor', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 900 });
+    await expect(
+      page.getByRole('heading', { name: 'The editor needs a wider screen' }),
+    ).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Sections' })).toBeHidden();
+
+    // Edits made before survive going back to a wide screen.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(editor.field('Full name')).toBeVisible();
+  });
+
   test('duplicates the CV into a new one', async ({ page }) => {
     await editor.button('Duplicate CV').click();
     await expect(page).not.toHaveURL(new RegExp(`/documents/${documentId}$`));

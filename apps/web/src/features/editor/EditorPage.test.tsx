@@ -65,4 +65,22 @@ describe('editor page', () => {
       '/documents',
     );
   });
+
+  it('can try again when the CV failed to load for another reason', async () => {
+    let failing = true;
+    logIn({
+      [`GET /documents/${document.id}`]: () =>
+        failing ? { status: 500 } : { status: 200, body: document },
+    });
+    renderRoute(`/documents/${document.id}`);
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 3000 });
+    expect(alert).toHaveTextContent("Couldn't open this CV");
+    failing = false;
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Backend CV' }),
+    ).toBeInTheDocument();
+  });
 });

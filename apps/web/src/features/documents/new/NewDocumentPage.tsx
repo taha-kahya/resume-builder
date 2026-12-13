@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 
 import { useProfile } from '../../profile/index.ts';
-import { EmptyState, PageHeader } from '../../../shared/ui/index.ts';
+import { PageHeader, QueryState } from '../../../shared/ui/index.ts';
 import { useCreateDocument } from '../use-documents.ts';
 import { NewDocumentWizard } from './NewDocumentWizard.tsx';
 import type { WizardValues } from './wizard-form.ts';
@@ -20,14 +20,13 @@ export function NewDocumentPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader title="New CV" />
-      {profile.isPending && <p className="text-ink-muted">Loading your profile…</p>}
-      {profile.isError && (
-        <EmptyState
-          title="Couldn't load your profile"
-          description="Check your connection and reload the page."
-        />
-      )}
-      {profile.data && <NewDocumentWizard profile={profile.data} onCreate={create} />}
+      <QueryState
+        query={profile}
+        loadingLabel="Loading your profile…"
+        errorTitle="Couldn't load your profile"
+      >
+        {(data) => <NewDocumentWizard profile={data} onCreate={create} />}
+      </QueryState>
     </div>
   );
 }

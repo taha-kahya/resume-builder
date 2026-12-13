@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom';
 
 import { MAIN_CONTENT_ID, SkipLink } from '../../shared/ui/index.ts';
 import { EditorTopBar } from './EditorTopBar.tsx';
+import { NarrowScreenNotice } from './NarrowScreenNotice.tsx';
 import { RevisionPreviewContext, type PreviewedRevision } from './history/revision-preview.ts';
 import { RevisionPreviewNotice } from './history/RevisionPreviewNotice.tsx';
 import { ConflictBanner } from './save/ConflictBanner.tsx';
@@ -41,7 +42,8 @@ export function EditorLayout() {
   return (
     <FindingsProvider>
       <RevisionPreviewContext value={revisionPreview}>
-        <div className="flex h-screen flex-col">
+        {/* Hidden, not unmounted, on narrow screens, so resizing keeps the session. */}
+        <div className="flex h-screen flex-col max-lg:hidden">
           <SkipLink />
           <EditorTopBar
             autosave={autosave}
@@ -73,6 +75,8 @@ export function EditorLayout() {
             />
           </main>
         </div>
+        {/* After the editor, so the skip link stays the page's first link. */}
+        <NarrowScreenNotice className="px-6 lg:hidden" />
       </RevisionPreviewContext>
     </FindingsProvider>
   );

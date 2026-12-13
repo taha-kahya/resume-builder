@@ -40,11 +40,32 @@ describe('documents dashboard', () => {
     expect(within(cards[1]!).getByText('Edited 3 hours ago')).toBeInTheDocument();
   });
 
-  it('shows an empty state without CVs', async () => {
+  it('shows an empty state without CVs, pointing to the profile', async () => {
     logIn({ 'GET /documents': { status: 200, body: [] } });
     renderRoute('/documents');
 
     expect(await screen.findByRole('heading', { name: 'No CVs yet' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go to your profile' })).toHaveAttribute(
+      'href',
+      '/profile',
+    );
+  });
+
+  it('can try again after the CVs failed to load', async () => {
+    let failing = true;
+    logIn({
+      'GET /documents': () =>
+        failing ? { status: 500 } : { status: 200, body: [summary({ title: 'General' })] },
+    });
+    renderRoute('/documents');
+
+    // The query retries a server error once before giving up.
+    const alert = await screen.findByRole('alert', {}, { timeout: 3000 });
+    expect(alert).toHaveTextContent("Couldn't load your CVs");
+    failing = false;
+    await userEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'General' })).toBeInTheDocument();
   });
 
   it('deletes a CV after confirmation', async () => {

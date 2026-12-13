@@ -141,7 +141,7 @@ Built on **Radix UI** primitives (accessible dialogs, menus, tooltips, tabs), st
 | Popover, Tooltip, Tabs, Menu *(planned)* | Radix |
 | Toast *(planned)* | Bottom-center, short, for "Saved version", "Copied", errors |
 | CommandPalette *(planned)* | cmdk, opened with `⌘K` / `Ctrl+K` |
-| EmptyState | Serif headline, one sentence, one action |
+| EmptyState, LoadingState, ErrorState | Serif headline, one sentence, one action. LoadingState: a small spinner and what is loading. ErrorState: what failed and *Try again*. `QueryState` picks one of them for a query. |
 | IconButton, InlineConfirm | Icon-only ghost button with a label; in-place "Delete this…?" confirmation instead of a dialog |
 
 ## Accessibility

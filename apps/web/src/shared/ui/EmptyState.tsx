@@ -6,7 +6,7 @@ export interface EmptyStateProps {
   /** At most one action, e.g. a primary button. */
   action?: ReactNode;
   /** 1 when the empty state is all the page shows, so it is the page's heading. */
-  level?: 1 | 2;
+  level?: 1 | 2 | undefined;
 }
 
 /** Shown where a list or page has nothing yet: serif headline, one sentence, one action. */

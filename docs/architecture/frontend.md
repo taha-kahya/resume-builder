@@ -62,6 +62,8 @@ Profile entry forms are **driven by a spec**, not written per kind. `features/pr
 
 Queries retry once, and only after a network or server error: a 4xx answer won't change by asking again.
 
+Pages show a query through `QueryState` (`shared/ui`): the data, or else a `LoadingState` (spinner and text, `role="status"`), or else an `ErrorState` with *Try again*, which refetches without reloading the page. Data that loaded once stays on screen if a later refetch fails. A missing CV is the one error that can't be retried: the editor says *CV not found* and links back to the dashboard.
+
 There are three kinds of state, each handled by the tool that fits it:
 
 | Kind | Example | Owner |
@@ -153,7 +155,7 @@ flowchart LR
 
 - **The preview is the real PDF.** `usePreviewPdf` renders the exported file itself, and `usePdfPages` draws its pages with pdf.js on canvases on the desk, so what the user sees is exactly what they download: page breaks included. (react-pdf's own viewer embeds the browser's PDF viewer in an iframe, with its toolbar and a reload flash on every change.)
 - The editor depends on `RenderingServices` (`loadRenderer`, `openPdf`), provided through `RenderingServicesContext`, never on react-pdf or pdf.js directly. The real services load both libraries on first use, so they are not part of the app's first download; tests pass fakes. See [Adapter](../design-patterns/adapter.md).
-- Rendering is debounced (`PREVIEW_DELAY_MS`, 400 ms), and a render that finishes after a newer one started is thrown away, so typing stays responsive. While a render is pending the toolbar says "Updating…"; if one fails, the last good preview stays and the toolbar says so.
+- Rendering is debounced (`PREVIEW_DELAY_MS`, 400 ms), and a render that finishes after a newer one started is thrown away, so typing stays responsive. While a render is pending the toolbar says "Updating…"; if one fails, the last good preview stays and the toolbar says so. Before the first page is ready, the empty sheet says "Preparing preview…", or that the preview couldn't be shown.
 - Pages are drawn off-screen and then copied, and the previous pages stay until the new PDF is open, so the preview never flashes blank.
 - **Export** (`useExportPdf`) renders the document as it is at the click, not the debounced preview, and downloads it named after the CV's title (`toFileName` replaces characters file systems reject). Preview and export share `useRenderPdf`, so they cannot drift apart. The text in the PDF is real text, so applicant tracking systems can read it.
 - **Checks before export.** With validation errors, *Export PDF* first asks: *Review* opens the findings panel, *Export anyway* downloads. Warnings alone don't interrupt.
@@ -165,5 +167,6 @@ flowchart LR
 |---|---|
 | Reducer, hooks | Vitest, with a real `CommandHistory` |
 | Components | React Testing Library: render, interact, assert on what the user sees |
+| User flows, accessibility | Playwright and axe in `e2e/`, against the real API ([development](../development.md#end-to-end-tests)) |
 | Adapter | Vitest: given a `RenderTree`, assert on the produced element tree |
 | API calls | Mock at the HTTP-client boundary, not inside components |
