@@ -34,3 +34,8 @@ export const optionalUrlSchema = z.union(
   [z.literal(''), z.url({ protocol: /^https?$/, error: URL_PROBLEM })],
   { error: URL_PROBLEM },
 );
+
+/** Shortens a text to at most `max` characters, ending in "…" if it was cut. */
+export function truncateText(text: string, max: number = MAX_SHORT_TEXT): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
+}

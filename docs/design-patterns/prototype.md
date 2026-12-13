@@ -29,10 +29,10 @@ classDiagram
     class ResumeDocument {
         +id: string
         +title: string
-        -content: DocumentContent
-        -ids: IdGenerator
+        +content: DocumentContent
+        -newId: IdGenerator
         +clone() ResumeDocument
-        +fromRecord(record, ids)$ ResumeDocument
+        +fromRecord(record, newId)$ ResumeDocument
         +toRecord() DocumentRecord
     }
     class IdGenerator {
@@ -73,20 +73,24 @@ sequenceDiagram
 
 | Part of the document | In the copy |
 |---|---|
-| Content, section order, layout, theme | deep-copied (`structuredClone`) |
+| Content, section order, layout, theme | deep-copied (parsing with the document schema returns a deep copy) |
 | Application context | copied (the user typically changes it next) |
 | Source links (`source`, `overriddenFields`) | copied, so the copy can receive profile updates too |
 | Document id, section ids, entry ids | **new**, from the injected `IdGenerator` |
-| Title | `Copy of <title>` |
+| Title | `Copy of <title>`, shortened with "…" if it would exceed the title limit |
 | Revisions, command history | **not copied**; the copy is a new document with no history |
 
-`IdGenerator` is injected so tests can use predictable ids. Production uses `crypto.randomUUID()`.
+`IdGenerator` is injected through `fromRecord`, so tests can use predictable ids (`sequentialIds()` from `core/testing`). Production uses `crypto.randomUUID()`. It is a constructor dependency rather than a `clone` argument, so `clone()` keeps the GoF signature of `Prototype<T>`.
 
-## Code location and tests *(planned)*
+Ids are reassigned by `withNewIds(content, newId)`, the one place that knows where ids live in the content.
+
+## Code location and tests
+
+`Prototype<T>` and `ResumeDocument.clone` are implemented in `core`; the API's duplicate endpoint and the UI are *planned*.
 
 | What | Where |
 |---|---|
-| `Prototype`, `ResumeDocument.clone` | `packages/core/src/document/` |
+| `Prototype`, `ResumeDocument.clone`, `withNewIds` | `packages/core/src/document/` |
 | Client | `apps/api/src/documents/documents.service.ts` |
 
 Tests:

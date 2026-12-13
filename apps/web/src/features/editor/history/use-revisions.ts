@@ -18,7 +18,9 @@ import { revisionQueryKey, revisionsApi, revisionsQueryKey } from './revisions-a
 
 /** The open document as the originator. */
 export function originatorOf({ documentId, title, document }: EditorContextValue): ResumeDocument {
-  return ResumeDocument.fromRecord({ id: documentId, title, content: document });
+  return ResumeDocument.fromRecord({ id: documentId, title, content: document }, () =>
+    crypto.randomUUID(),
+  );
 }
 
 /** The open document's revisions, newest first. */

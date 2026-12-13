@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ZodError } from 'zod';
 
-import { aDocumentContent, aSummarySection } from '../testing/index.ts';
+import { aDocumentContent, aSummarySection, sequentialIds } from '../testing/index.ts';
+
+const ids = sequentialIds();
 import { DocumentMemento } from './document-memento.ts';
 import { ResumeDocument } from './resume-document.ts';
 
 const content = aDocumentContent({ layout: { id: 'two-column' } });
-const document = ResumeDocument.fromRecord({ id: 'doc-1', title: 'Backend CV', content });
+const document = ResumeDocument.fromRecord({ id: 'doc-1', title: 'Backend CV', content }, ids);
 const metadata = {
   kind: 'MANUAL',
   label: 'Sent to Spotify',
@@ -31,11 +33,14 @@ describe('DocumentMemento', () => {
 
   it('keeps a frozen copy, so nothing can change a saved state', () => {
     const mutable = aDocumentContent();
-    const memento = ResumeDocument.fromRecord({
-      id: 'doc-1',
-      title: 'CV',
-      content: mutable,
-    }).createMemento(metadata);
+    const memento = ResumeDocument.fromRecord(
+      {
+        id: 'doc-1',
+        title: 'CV',
+        content: mutable,
+      },
+      ids,
+    ).createMemento(metadata);
     const original = structuredClone(mutable);
 
     mutable.sections.push(aSummarySection());

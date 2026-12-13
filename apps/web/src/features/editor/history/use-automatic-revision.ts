@@ -1,4 +1,4 @@
-import { MAX_SHORT_TEXT } from '@resume-builder/core';
+import { truncateText } from '@resume-builder/core';
 
 import { useSaveRevision } from './use-revisions.ts';
 
@@ -11,11 +11,7 @@ import { useSaveRevision } from './use-revisions.ts';
 export function useSaveAutomaticRevision(): (label: string) => Promise<void> {
   const { mutateAsync } = useSaveRevision();
   return async (label) => {
-    await mutateAsync({ kind: 'AUTO', label: fitLabel(label) });
+    // Labels quote other names, so they may need shortening to stay valid.
+    await mutateAsync({ kind: 'AUTO', label: truncateText(label) });
   };
-}
-
-/** Labels quote other names, so they may need shortening to stay valid. */
-function fitLabel(label: string): string {
-  return label.length <= MAX_SHORT_TEXT ? label : `${label.slice(0, MAX_SHORT_TEXT - 1)}…`;
 }
