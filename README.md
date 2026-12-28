@@ -47,6 +47,8 @@ Six Gang of Four patterns form the core of the design. Each has its own document
 | [Adapter](docs/design-patterns/adapter.md) | Isolating the PDF library from the document model |
 | [Chain of Responsibility](docs/design-patterns/chain-of-responsibility.md) | Document validation |
 
+The editor also uses a [Circuit Breaker](docs/design-patterns/circuit-breaker.md) to pause autosave during API outages and resume with the latest edits.
+
 Overview of how they work together, plus two supporting patterns (Template Method, Observer): [docs/design-patterns/README.md](docs/design-patterns/README.md).
 
 ## Repository structure

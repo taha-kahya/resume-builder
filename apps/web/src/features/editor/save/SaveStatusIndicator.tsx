@@ -39,6 +39,8 @@ function describe(status: Autosave['status'], saveNow: () => void) {
           </Button>
         </>
       );
+    case 'paused':
+      return <span className="text-danger">Autosave paused</span>;
     case 'conflict':
       return <span className="text-danger">Not saved</span>;
     default:

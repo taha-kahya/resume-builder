@@ -13,6 +13,8 @@ The six Gang of Four patterns at the core of the design: what each solves, where
 | [Adapter](adapter.md) | Structural | Keep the PDF library out of the domain model | [F6](../product/features.md#f6-live-preview-), [F7](../product/features.md#f7-pdf-export-) | target in [`core/rendering`](../../packages/core/src/rendering/), adapter in [`web/features/rendering`](../../apps/web/src/features/rendering/) |
 | [Chain of Responsibility](chain-of-responsibility.md) | Behavioral | Run independent validation checks in a configurable order | [F11](../product/features.md#f11-validation-) | [`core/validation`](../../packages/core/src/validation/) |
 
+The editor also uses a [Circuit Breaker](circuit-breaker.md) to pause autosave during API outages and resume with the latest edits.
+
 ## How they work together
 
 ```mermaid

@@ -107,10 +107,11 @@ type EditorAction =
 | Status (top bar) | Meaning |
 |---|---|
 | Saved / Unsaved changes / Saving… | the normal cycle |
-| Not saved + *Retry* | the save failed (e.g. offline); it is retried every 10 s or on *Retry* |
+| Not saved + *Retry* | A failed save retries after 10 s or on *Retry* while the circuit is closed. |
+| Autosave paused | After three consecutive availability failures, the [Circuit Breaker](../design-patterns/circuit-breaker.md) waits 30 s before trying the latest draft once. |
 | Not saved + banner | *409 Conflict*: another tab or device saved first. Autosave stops for good and a banner offers *Reload*; nothing is ever overwritten silently |
 
-Pending changes are saved when the editor closes, and closing the tab with unsaved changes asks for confirmation.
+Closing the editor attempts a final save through the same breaker. While saving is paused, the editor warns before navigation because changes exist only in memory. Closing the tab with pending changes also triggers the browser’s unload warning.
 
 ### Validation
 

@@ -52,6 +52,12 @@ export function EditorLayout() {
             }}
           />
           {autosave.status === 'conflict' && <ConflictBanner />}
+          {autosave.status === 'paused' && (
+            <p role="alert" className="border-b border-mark/40 bg-mark/10 px-4 py-2 text-sm">
+              We couldn’t save your changes. Keep this tab open. We’ll retry automatically within 30
+              seconds.
+            </p>
+          )}
           <ProfileUpdatesNotice />
           <main
             id={MAIN_CONTENT_ID}
